@@ -31,6 +31,21 @@ def certifies (A B : BinaryMatrix n) (Q : MatrixQ n) : Prop :=
   (∀ i k, 0 ≤ Q i k) ∧ (∀ i, ∑ k, Q i k = 1) ∧ (∀ k, ∑ i, Q i k = 1) ∧
     ∀ i j, residual A B Q i j < ((n : ℚ)^2)⁻¹ * ((n : ℚ)^2)⁻¹
 
+theorem couplingOf_certifies (A B : BinaryMatrix n) (p : Equiv.Perm (Fin n))
+    (hp : ∀ i j, A i j = B (p i) (p j)) : certifies A B (couplingOf p) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro i j
+    simp only [couplingOf]
+    split <;> norm_num
+  · intro i
+    simp [couplingOf]
+  · intro j
+    simp [couplingOf, ← p.eq_symm_apply]
+  · intro i j
+    have hn : 0 < n := Nat.zero_lt_of_lt i.isLt
+    rw [residual_couplingOf, if_pos (hp i j)]
+    positivity
+
 theorem certificate_iff (A B : BinaryMatrix n) :
     (∃ Q, certifies A B Q) ↔ ∃ p : Equiv.Perm (Fin n), ∀ i j, A i j = B (p i) (p j) := by
   constructor
@@ -38,18 +53,7 @@ theorem certificate_iff (A B : BinaryMatrix n) :
     obtain ⟨p, hp⟩ := exists_perm_ge_inv_sq Q hQ hr hc
     exact ⟨p, exact_of_residual_lt A B Q p _ (by positivity) hQ hp he⟩
   · rintro ⟨p, hp⟩
-    refine ⟨couplingOf p, ?_, ?_, ?_, ?_⟩
-    · intro i j
-      simp only [couplingOf]
-      split <;> norm_num
-    · intro i
-      simp [couplingOf]
-    · intro j
-      simp [couplingOf, ← p.eq_symm_apply]
-    · intro i j
-      have hn : 0 < n := Nat.zero_lt_of_lt i.isLt
-      rw [residual_couplingOf, if_pos (hp i j)]
-      positivity
+    exact ⟨couplingOf p, couplingOf_certifies A B p hp⟩
 
 open OMA.S_wpc_graph_isomorphism_in_p
 
