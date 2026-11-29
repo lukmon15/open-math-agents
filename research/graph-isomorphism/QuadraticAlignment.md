@@ -66,3 +66,22 @@ As in the ten-by-ten block calculation, the harmonicity of block row and column 
 ## Alternating row and column assignment
 
 A separate kernel-checked example concerns the independent row and column permutation objective. Switch two edges of the four-dimensional cube as specified in [QuadraticTrap.lean](QuadraticTrap.lean). On this 4-regular graph the identity has zero cost. A different permutation $P$ has diagonal cost 16. If one side stays at $P$, every change of the other permutation raises the cost to at least 18. Symmetry applies the same conclusion to either side, so exact alternating assignment can stop at a wrong permutation.
+
+## What information a local minimum can encode
+
+The completely off-diagonal face can encode an arbitrary isomorphism decision. For two input graphs of equal order $n$, use the [complete-graph lift](CompleteLift.lean) to obtain connected regular graphs $F,H$ on $m=8n+14$ vertices, of the same degree $4n+6$. They are isomorphic exactly when the inputs are. Replace each vertex in each factor by its original vertex with an attached private path of length two. Write $F',H'$ for the resulting graphs. Their original vertices have degree at least three, their middle vertices have degree two, and their leaves have degree one. Thus decoration preserves and reflects isomorphism. Let $U=F'\sqcup H'$ and let $C$ be its simple complement. The matrix-search instance compares $C$ to itself on $6m=48n+84$ vertices and singles out the face of couplings supported entirely between the two factors.
+
+Write $M=I+A_U$. It is invertible for every pair of base graphs. In the kernel, the leaf equation gives $z+y=0$ and the middle equation gives $y+x+z=0$, so the base vector $x=0$. The base equation $x+A_F x+y=0$ then gives $y=0$ and hence $z=0$; the same holds for $H$. This makes $E(X)=\|MX\|_F^2$ strictly convex.
+
+For a doubly stochastic matrix commuting with $A_U$, write $d=A_U\mathbf1$. Then $Xd=d$. Moreover $X_{ij}>0$ implies $d_i=d_j$, since expanding $\sum_{ij}X_{ij}(d_i-d_j)^2$ using the row and column sums and $Xd=d$ gives zero. For any factor-to-factor block $Z$ intertwining $A_i,A_j$, it follows that
+$$
+A_i(Z\mathbf1)=Z d_j=\operatorname{diag}(d_i)Z\mathbf1.
+$$
+Block row sums therefore average their neighboring row sums, and connectedness makes them constant; likewise for column sums. As the orders agree, this gives the same decomposition $X=(1-t)S+tD$ into an off-diagonal and a diagonal feasible point whenever $0<t<1$. Regularity of the decorated graph is unnecessary. The off-diagonal face is nonempty: use $J/m$ between corresponding base layers, between corresponding middle layers, and between corresponding leaf layers in each direction. Equal base degrees and the two identity matchings along the paths verify commutation.
+
+Let $a$ be the maximum of $E$ on the completely off-diagonal face. The face is a nonempty compact polytope, and $a>0$. As before, each maximizing point is isolated among its maximizers by strict convexity and finiteness of the vertices. Outside the face,
+$$
+E(X)\le (1-t)^2a+t^2\|M\|_F^2<a
+\quad\text{for}\quad 0<t<\frac{2a}{a+\|M\|_F^2}.
+$$
+Thus each such point minimizes the quadratic error strictly locally in the entire doubly stochastic commutant of $C$. Its error is zero exactly when the original inputs are isomorphic. In one direction an off-diagonal perfect matching in a zero-error matrix gives a component-swapping isomorphism. In the other direction a factor isomorphism and its inverse give a zero-error off-diagonal permutation. The identity always has zero error elsewhere in the same polytope. Consequently deciding whether the *best* point on this specified face achieves the global minimum includes unrestricted GI. This does not give the maximizing point as part of the reduction. Lean verifies the support-restricted decision equivalence, including the commutation constraint, and the vertex count. It also verifies support preservation for a fixed vector and invertibility of the decorated shifted adjacency operator. The optimization and isolation argument is a paper proof. [Cross-face decision reduction](QuadraticCrossFace.lean) · [Support lemma](QuadraticSupport.lean) · [Path decoration](PendantPaths.lean)

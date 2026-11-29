@@ -26,7 +26,8 @@ lake env bash -eu -o pipefail -c '
       MachineStacks MachineSimulation MachineGrowth MachineComposition MachineCompare CanonicalWord \
       MachineReduction MachineColorQueries OrdinaryQueries AlignmentSearch PinnedColors DecisionSearch \
       LiftOverlap LiftAlignment LiftCancellation LiftGeometry LiftParity LiftParityIso CompleteLift \
-      QuadraticMatching QuadraticResidual QuadraticDecision QuadraticRounding QuadraticTrap; do
+      QuadraticMatching QuadraticResidual QuadraticDecision QuadraticRounding QuadraticTrap \
+      QuadraticSupport PendantPaths CrossAlignment QuadraticMask QuadraticCrossFace; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -37,6 +38,8 @@ lake env bash -eu -o pipefail -c '
     echo "import CompleteLift"
     echo "import QuadraticDecision"
     echo "import QuadraticTrap"
+    echo "import QuadraticCrossFace"
+    echo "import QuadraticSupport"
     echo "import LiftParity"
     echo "import ConnectedBipartite"
     echo "import VertexSignature"
@@ -45,6 +48,10 @@ lake env bash -eu -o pipefail -c '
     echo "import SpectralEmbedding"
     echo "import SpectralObstruction"
     for decl in \
+        GraphIsoResearch.QuadraticSupport.support_preserves_value \
+        GraphIsoResearch.PendantPaths.{shifted_bijective,decorate_iso_iff} \
+        GraphIsoResearch.CrossAlignment.swapsSides_iff \
+        GraphIsoResearch.QuadraticCrossFace.{restricted_official_iff,factor_order} \
         GraphIsoResearch.QuadraticDecision.official_iff \
         GraphIsoResearch.QuadraticResidual.residual_eq_abs \
         GraphIsoResearch.QuadraticRounding.exists_diagonal_le_three_mean \
