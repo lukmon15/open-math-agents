@@ -27,11 +27,19 @@ lake env bash -eu -o pipefail -c '
       MachineReduction MachineColorQueries OrdinaryQueries AlignmentSearch PinnedColors DecisionSearch \
       LiftOverlap LiftAlignment LiftCancellation LiftGeometry LiftParity LiftParityIso CompleteLift \
       QuadraticMatching QuadraticResidual QuadraticDecision QuadraticRounding QuadraticTrap \
-      QuadraticSupport PendantPaths CrossAlignment QuadraticMask QuadraticCrossFace; do
+      QuadraticSupport PendantPaths CrossAlignment QuadraticMask QuadraticCrossFace \
+      LiftBitLayout LiftFraming LiftHeader LiftPreprocess LiftPromise LiftSize StreamTransferMachine \
+      LiftDelimiterMachine LiftUnframeMachine LiftHeaderMachine LiftFramedHeader LiftRowMachine \
+      LiftMarkedRow LiftRowLayout; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
   {
+    echo "import LiftPreprocess"
+    echo "import LiftSize"
+    echo "import LiftFramedHeader"
+    echo "import LiftMarkedRow"
+    echo "import LiftRowLayout"
     echo "import ExactDecision"
     echo "import MachineReduction"
     echo "import DecisionSearch"
@@ -48,6 +56,13 @@ lake env bash -eu -o pipefail -c '
     echo "import SpectralEmbedding"
     echo "import SpectralObstruction"
     for decl in \
+        GraphIsoResearch.CompleteLift.{query_promise,query_continuation} \
+        GraphIsoResearch.LiftPreprocess.preprocess_correct \
+        GraphIsoResearch.LiftSize.pair_length \
+        GraphIsoResearch.LiftFramedHeader.{compute,scan_graph} \
+        GraphIsoResearch.LiftRowMachine.{compute,compute_time_le} \
+        GraphIsoResearch.LiftMarkedRow.markedRow_eq \
+        GraphIsoResearch.LiftRowLayout.{expand_all,numeric_matrix} \
         GraphIsoResearch.QuadraticSupport.support_preserves_value \
         GraphIsoResearch.PendantPaths.{shifted_bijective,decorate_iso_iff} \
         GraphIsoResearch.CrossAlignment.swapsSides_iff \
