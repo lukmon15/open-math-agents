@@ -51,7 +51,10 @@ lake env bash -eu -o pipefail -c '
       ExteriorEdgeCount CliqueExteriorSearch ExteriorInflation ExteriorUniqueness InflationCancellation \
       SparseExteriorPadding ExteriorInflationSize PaddedCliqueConditions ExtremalEmbedding ExtremalNumbering \
       ExtremalEncodingSize ExtremalQuery TreeExterior TreePruning TreeTraversal ExtremalTreeSearch \
-      ExtremalHeader ExtremalHeaderMachine TriangleDispatch TriangleMatrixScan; do
+      ExtremalHeader ExtremalHeaderMachine TriangleDispatch TriangleMatrixScan \
+      TriangleInput TriangleClassification TriangleInputPort TriangleBitReader TriangleReadPort TriangleCleanup TriangleDecisionClock \
+      TriangleCounterProgram TriangleCounterValidity TriangleCounterCompile TriangleCounterSimulation \
+      TriangleStructuralRead TriangleCounterBackend TriangleController TriangleClassifierMachine; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -76,6 +79,7 @@ lake env bash -eu -o pipefail -c '
     echo "import ExtremalHeaderMachine"
     echo "import TriangleDispatch"
     echo "import TriangleMatrixScan"
+    echo "import TriangleClassifierMachine"
     echo "import ExtremalTreeSearch"
     echo "import DiameterTwoQuery"
     echo "import LiftAntipodes"
@@ -158,6 +162,19 @@ lake env bash -eu -o pipefail -c '
         GraphIsoResearch.SmallPairExceptions.{finite_bad,mem_iff,correct} \
         GraphIsoResearch.ExtremalHeader.{row_count,adjBits_count,query_order} \
         GraphIsoResearch.ExtremalHeaderMachine.{run,clock_bound,computeQueryOrder} \
+        GraphIsoResearch.TriangleInput.{compute,clock_bound} \
+        GraphIsoResearch.TriangleInputPort.run \
+        GraphIsoResearch.TriangleBitReader.{run,clock_eq} \
+        GraphIsoResearch.TriangleReadPort.runOnBankWrite \
+        GraphIsoResearch.TriangleCounterProgram.{program_valid,untouched,run_correct,run_clean,budget_polynomial} \
+        GraphIsoResearch.TriangleCounterCompile.{addCopy_run,clear_run} \
+        GraphIsoResearch.TriangleCounterSimulation.simulate \
+        GraphIsoResearch.TriangleStructuralRead.leaf \
+        GraphIsoResearch.TriangleCounterBackend.sound \
+        GraphIsoResearch.TriangleCleanup.{run,time_bound} \
+        GraphIsoResearch.TriangleDecisionClock.package \
+        GraphIsoResearch.TriangleController.compute \
+        GraphIsoResearch.TriangleClassifierMachine.decides \
         GraphIsoResearch.TriangleDispatch.compute \
         GraphIsoResearch.TriangleMatrixScan.{correct,scan_value,read_bound} \
         GraphIsoResearch.CliqueIncidence.{extends_iff,signature_eq_iff_true_twins,marked_query_iff} \
