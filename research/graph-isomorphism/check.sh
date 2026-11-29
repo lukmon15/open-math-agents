@@ -42,7 +42,9 @@ lake env bash -eu -o pipefail -c '
       MachinePairMap MachinePairTransfer MachinePairMapCalls MachinePairDriver LiftTableGen \
       LiftFinishMatrix LiftWholeGraph LiftWholeHead LiftWholeTail LiftWholeClock LiftPreprocessingProof LiftDecisionEquivalence \
       LiftAntipodes BlowupCancel TwinMatching SwitchedFiberRecovery DiameterTwoSwitch \
-      DiameterTwoSheet DiameterTwoRecovery DiameterTwoQuery PrimeModules; do
+      DiameterTwoSheet DiameterTwoRecovery DiameterTwoQuery PrimeModules CrownDefect BipartiteBalance BipartiteMatching \
+      BipartiteCrown ShortBipartite BipartitePromiseDecision TriangleFreeCrown TrianglePromiseDecision \
+      LiftTriangle TriangleDecisionEquivalence; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -58,6 +60,9 @@ lake env bash -eu -o pipefail -c '
     echo "import SpectralMoments"
     echo "import PrimeModules"
     echo "import PairPropagation"
+    echo "import CrownDefect"
+    echo "import TrianglePromiseDecision"
+    echo "import TriangleDecisionEquivalence"
     echo "import DiameterTwoQuery"
     echo "import LiftAntipodes"
     echo "import BlowupCancel"
@@ -109,15 +114,25 @@ lake env bash -eu -o pipefail -c '
         GraphIsoResearch.CrownProfiles.{three_same,profile_class_card,regular,connected,short_walks} \
         GraphIsoResearch.WalkMoments.{column_eq_power,profile_eq_iff,search_correct_of_visible_root} \
         GraphIsoResearch.RepeatedMoments.{power_entries_eq_iff,profile_eq_iff_all} \
-        GraphIsoResearch.SpectralCells.{anchored_separates_cell} \
+        GraphIsoResearch.SpectralCells.anchored_separates_cell \
         GraphIsoResearch.SpectralCellMaps.{candidates_length,candidate_agrees} \
         GraphIsoResearch.SpectralSigns.{transitive_iff_single_coset,three_points_not_transitive} \
         GraphIsoResearch.TranslationBlocks.{coset_iff,compatible_ternary} \
         GraphIsoResearch.TranslationCandidates.{simultaneous_coset_iff,filter_candidates_iff,filtered_candidates_card} \
-        GraphIsoResearch.WalkDefect.{rank_le_profiles} \
+        GraphIsoResearch.WalkDefect.rank_le_profiles \
         GraphIsomorphismResearch.WalkPins.{injOn_unpinned,pins_length} \
         GraphIsoResearch.WalkPinSearch.{images_length,search_correct} \
         GraphIsoResearch.WalkDefectSearch.{correct,trials_eq,trials_le} \
+        GraphIsoResearch.CrownDefect.{profiles_card_le_four,onFin_connected,onFin_degree,onFin_short_walks,rank_le_four} \
+        GraphIsoResearch.BipartiteBalance.unique_nonneighbors \
+        GraphIsomorphismResearch.BipartiteMatching.{matching_eq_iff,crownIso} \
+        GraphIsoResearch.BipartiteCrown.{split,iso_iff_order} \
+        GraphIsomorphismResearch.ShortBipartite.check_eq_true_iff \
+        GraphIsoResearch.BipartitePromiseDecision.{decidePair_spec,decidePair_covered,decidePair_empty} \
+        GraphIsoResearch.TriangleFreeCrown.{bipartite_of_large,nonbipartite_order_le_ten} \
+        GraphIsoResearch.TrianglePromiseDecision.{spec,covers_triangle_free} \
+        GraphIsoResearch.LiftTriangle.{paddingClique,query_clique,query_triangle} \
+        GraphIsoResearch.TriangleDecisionEquivalence.{iff_triangle,iff_large_clique} \
         GraphIsoResearch.BlowupCancel.cancel \
         GraphIsoResearch.TwinMatching.trim_decorated \
         GraphIsoResearch.LiftDecisionEquivalence.iff_connected_regular \
