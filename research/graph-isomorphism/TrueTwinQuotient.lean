@@ -75,6 +75,12 @@ variable [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
 def RowClass := ↥(Finset.univ.image (SeparatorTwins.row G))
 
+instance : Fintype (RowClass G) :=
+  inferInstanceAs (Fintype ↥(Finset.univ.image (SeparatorTwins.row G)))
+
+instance : DecidableEq (RowClass G) :=
+  inferInstanceAs (DecidableEq ↥(Finset.univ.image (SeparatorTwins.row G)))
+
 def rowClass (v : V) : RowClass G :=
   ⟨SeparatorTwins.row G v, Finset.mem_image.mpr ⟨v, Finset.mem_univ _, rfl⟩⟩
 

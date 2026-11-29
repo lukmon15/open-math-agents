@@ -8,14 +8,6 @@ open TrueTwinQuotient
 variable {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
 variable (G : SimpleGraph V) (H : SimpleGraph W) [DecidableRel G.Adj] [DecidableRel H.Adj]
 
-local instance rowFintype {U : Type*} [Fintype U] [DecidableEq U] (P : SimpleGraph U)
-    [DecidableRel P.Adj] : Fintype (RowClass P) :=
-  inferInstanceAs (Fintype ↥(Finset.univ.image (SeparatorTwins.row P)))
-
-local instance rowDecidableEq {U : Type*} [Fintype U] [DecidableEq U] (P : SimpleGraph U)
-    [DecidableRel P.Adj] : DecidableEq (RowClass P) :=
-  inferInstanceAs (DecidableEq ↥(Finset.univ.image (SeparatorTwins.row P)))
-
 def accepts (f : RowClass G → RowClass H) : Bool :=
   decide ((∀ i j, f i = f j → i = j) ∧ (∀ j, ∃ i, f i = j) ∧
     (∀ i, weight G i = weight H (f i)) ∧
