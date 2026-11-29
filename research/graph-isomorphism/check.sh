@@ -39,11 +39,17 @@ lake env bash -eu -o pipefail -c '
       LiftVertexMachine LiftPlanMachine LiftIndexedPlan LiftInitMachine LiftRowFlush LiftRowPass \
       LiftSeparator MachinePorts MachineRetain LiftGraphCount PromiseDiameter LiftReductionAudit LiftMatrixDriver LiftTableEval \
       MachinePairMap MachinePairTransfer MachinePairMapCalls MachinePairDriver LiftTableGen \
-      LiftFinishMatrix LiftWholeGraph LiftWholeHead LiftWholeTail LiftWholeClock LiftPreprocessingProof LiftDecisionEquivalence; do
+      LiftFinishMatrix LiftWholeGraph LiftWholeHead LiftWholeTail LiftWholeClock LiftPreprocessingProof LiftDecisionEquivalence \
+      LiftAntipodes BlowupCancel TwinMatching SwitchedFiberRecovery DiameterTwoSwitch \
+      DiameterTwoSheet DiameterTwoRecovery DiameterTwoQuery; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
   {
+    echo "import DiameterTwoQuery"
+    echo "import LiftAntipodes"
+    echo "import BlowupCancel"
+    echo "import TwinMatching"
     echo "import LiftDecisionEquivalence"
     echo "import LiftPreprocessingProof"
     echo "import LiftGraphCount"
@@ -82,6 +88,10 @@ lake env bash -eu -o pipefail -c '
     echo "import SpectralEmbedding"
     echo "import SpectralObstruction"
     for decl in \
+        GraphIsoResearch.DiameterTwoQuery.{order,degree_condition,walks,correct} \
+        GraphIsoResearch.LiftAntipodes.{opposite_of_far,marked_queries_iso_iff} \
+        GraphIsoResearch.BlowupCancel.cancel \
+        GraphIsoResearch.TwinMatching.trim_decorated \
         GraphIsoResearch.LiftDecisionEquivalence.iff_connected_regular \
         GraphIsoResearch.LiftPreprocessingProof.{run,single,first_child} \
         GraphIsoResearch.LiftGraphCount.run \
