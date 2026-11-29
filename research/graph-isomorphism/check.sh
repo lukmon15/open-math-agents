@@ -44,7 +44,9 @@ lake env bash -eu -o pipefail -c '
       LiftAntipodes BlowupCancel TwinMatching SwitchedFiberRecovery DiameterTwoSwitch \
       DiameterTwoSheet DiameterTwoRecovery DiameterTwoQuery PrimeModules CrownDefect BipartiteBalance BipartiteMatching \
       BipartiteCrown ShortBipartite BipartitePromiseDecision TriangleFreeCrown TrianglePromiseDecision \
-      LiftTriangle TriangleDecisionEquivalence; do
+      LiftTriangle TriangleDecisionEquivalence MachineDuplicate MachineBoolAnd MachineBoolCopy \
+      MachineFramedEquality MachineOrderGuard SameOrderDecision CrownPromiseMachine \
+      MachineFiniteExceptions SmallPairExceptions TriangleFreeMachine; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -63,6 +65,8 @@ lake env bash -eu -o pipefail -c '
     echo "import CrownDefect"
     echo "import TrianglePromiseDecision"
     echo "import TriangleDecisionEquivalence"
+    echo "import SameOrderDecision"
+    echo "import TriangleFreeMachine"
     echo "import DiameterTwoQuery"
     echo "import LiftAntipodes"
     echo "import BlowupCancel"
@@ -133,6 +137,16 @@ lake env bash -eu -o pipefail -c '
         GraphIsoResearch.TrianglePromiseDecision.{spec,covers_triangle_free} \
         GraphIsoResearch.LiftTriangle.{paddingClique,query_clique,query_triangle} \
         GraphIsoResearch.TriangleDecisionEquivalence.{iff_triangle,iff_large_clique} \
+        GraphIsoResearch.MachineDuplicate.install \
+        GraphIsoResearch.MachineBoolAnd.{calls,withCopy} \
+        GraphIsoResearch.MachineBoolCopy.computeAnd \
+        GraphIsoResearch.MachineFramedEquality.{outputs,compute} \
+        GraphIsoResearch.MachineOrderGuard.compute \
+        GraphIsoResearch.SameOrderDecision.iff_large_clique_same_order \
+        GraphIsoResearch.CrownPromiseMachine.{bipartite,triangle_free_large} \
+        GraphIsoResearch.MachineFiniteExceptions.{Singleton.compute,computeFinite,finiteChanges} \
+        GraphIsoResearch.SmallPairExceptions.{finite_bad,mem_iff,correct} \
+        GraphIsoResearch.TriangleFreeMachine.{compute,decides} \
         GraphIsoResearch.BlowupCancel.cancel \
         GraphIsoResearch.TwinMatching.trim_decorated \
         GraphIsoResearch.LiftDecisionEquivalence.iff_connected_regular \
