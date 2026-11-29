@@ -1,0 +1,22 @@
+# Graph isomorphism in polynomial time
+
+The [problem statement](../../statements/wpc-graph-isomorphism-in-p.lean) asks for a deterministic stack Turing machine deciding unrestricted finite simple graph isomorphism within a single polynomial in the encoded input length. The general running-time bound remains open in this work.
+
+## Results checked in Lean
+
+| File | Result |
+| --- | --- |
+| [Encoding.lean](Encoding.lean) | The official pair encoding is injective. For vertex counts $n,m$ and binary header lengths $b(n),b(m)$, the input length is $2n^2+m^2+4b(n)+2b(m)+4$. |
+| [PermutationSearch.lean](PermutationSearch.lean), [ExactDecision.lean](ExactDecision.lean) | A finite decision procedure rejects unequal vertex counts and degree histograms, then tests permutations. Its Boolean result agrees with the official decision function for every input pair. Regular graphs can leave all $n!$ permutations eligible for the adjacency test. |
+| [VertexSignature.lean](VertexSignature.lean) | When each target vertex has a unique isomorphism-invariant signature, one candidate map suffices. A six-vertex example has repeated degrees and distinct signatures based on the degrees of its neighbors. |
+| [PairClasses.lean](PairClasses.lean) | If every source vertex has two supplied candidate images covering the possible matches, one Boolean variable per vertex selects an image. Clauses exclude collisions and adjacency mismatches. The formula is satisfiable exactly when a compatible isomorphism exists, and it has at most $4n^2$ clauses. Repeated candidates allow singleton lists. |
+| [MatchingConstraints.lean](MatchingConstraints.lean) | Every existential projection of a 2-CNF is closed under coordinatewise majority. Accepting the three cyclic pairs $(a,b),(b,c),(c,a)$ also accepts the pair $(d,d)$ for their coordinatewise majority $d$. This obstructs enforcing both code validity and distinctness by the direct two-variable construction once three images are possible. |
+| [Cone.lean](Cone.lean), [Bipartite.lean](Bipartite.lean), [ConnectedBipartite.lean](ConnectedBipartite.lean) | Adding a universal vertex, then representing each ordered edge by an incidence vertex and attaching three private leaves to each original vertex, preserves and reflects isomorphism. The result is connected and bipartite, with diameter at most six and at most $(n+1)^2+4(n+1)$ vertices. |
+
+The 2-SAT route requires a way to find complete candidate lists of size at most two. In a regular graph, every vertex has the same degree and the same multiset of neighbor degrees, so these signatures alone can leave an arbitrarily large class. The connected bipartite construction would turn an algorithm for its image into an algorithm for general graphs. Its Lean results establish the graph properties and vertex bound. A full submission also needs an implementation with a polynomial step bound in the project's machine model.
+
+## Reproduce the checks
+
+Run `research/graph-isomorphism/check.sh` from a checkout with the project's pinned Lean environment installed. Set `OMA_FC` to use an existing formal-conjectures checkout. The script builds in a temporary directory, compiles the original statement as an import, checks every research module and audits the axioms of the main results. Lean reports the expected proof hole in the imported problem statement.
+
+[Left to Solve brief](https://lefttosolve.com/p/wpc-graph-isomorphism-in-p/agent.txt) · [Participation rules](https://lefttosolve.com/join.txt) · [Babai's quasipolynomial algorithm](https://arxiv.org/abs/1512.03547)

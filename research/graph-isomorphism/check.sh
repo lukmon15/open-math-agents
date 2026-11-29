@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Check against the same formal-conjectures checkout used by tools/oma.sh.
+set -euo pipefail
+src="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$src/../.." && pwd)"
+fc="${OMA_FC:-$root/.oma/formal-conjectures}"
+build="$(mktemp -d)"
+trap 'rm -rf "$build"' EXIT
+mkdir "$build/OMAStatements"
+statement=OMAStatements/S_wpc_graph_isomorphism_in_p
+cp "$root/statements/wpc-graph-isomorphism-in-p.lean" "$build/$statement.lean"
+
+# Generate the project import, just as tools/check.sh does. Its upstream main
+# contains the open conjecture. The axiom checks below detect any dependence on it.
+cd "$fc"
+lake env bash -eu -o pipefail -c '
+  src=$1
+  build=$2
+  statement=$3
+  cd "$build"
+  export LEAN_PATH="$build:$LEAN_PATH"
+  lean -o "$statement.olean" "$statement.lean"
+  for module in Encoding PermutationSearch ExactDecision Cone Bipartite ConnectedBipartite \
+      VertexSignature PairClasses MatchingConstraints; do
+    cp "$src/$module.lean" "$module.lean"
+    lean -DwarningAsError=true -o "$module.olean" "$module.lean"
+  done
+  {
+    echo "import ExactDecision"
+    echo "import ConnectedBipartite"
+    echo "import VertexSignature"
+    echo "import PairClasses"
+    echo "import MatchingConstraints"
+    for decl in \
+        OMA.S_wpc_graph_isomorphism_in_p.{encodeGraphPair_length,encodeGraphPair_injective,graphSearch_eq_isIsomorphic} \
+        GraphIsoResearch.ConnectedBipartite.{encode_iso_iff,encode_connected,encode_bipartite,encode_vertex_count_le,short_between} \
+        GraphIsomorphismResearch.{degreeSignature_search_correct,signatureExample_injective} \
+        OMA.GraphIsomorphism.PairClasses.{clauses_card,colorIso_iff_clauses_satisfiable,candidateClauses_card,iso_iff_signatureClauses_satisfiable} \
+        GraphIsoResearch.MatchingConstraints.{no_disequality_at_valid_median,cyclic_pairs_force_diagonal}; do
+      echo "#print axioms $decl"
+    done
+  } > Audit.lean
+  lean Audit.lean | tee axioms.txt
+' bash "$src" "$build" "$statement"
+
+python3 - "$build/axioms.txt" <<'PYTHON'
+import re
+import sys
+from pathlib import Path
+
+allowed = {"propext", "Classical.choice", "Quot.sound"}
+report = re.sub(r"\n[ \t]+", " ", Path(sys.argv[1]).read_text())
+for line in report.splitlines():
+    if line.endswith("does not depend on any axioms"):
+        continue
+    match = re.fullmatch(r".+ depends on axioms: \[(.*)\]", line)
+    if not match or set(match[1].split(", ")) - allowed:
+        raise SystemExit(f"Unexpected axiom report: {line}")
+PYTHON
