@@ -13,6 +13,8 @@ reduction=OMAReductions/R_wpc_graph_isomorphism_in_p_R1
 cp "$root/reductions/wpc-graph-isomorphism-in-p.R1.lean" "$build/$reduction.lean"
 nested=OMAReductions/R_wpc_graph_isomorphism_in_p_R1_H2_R1
 cp "$root/reductions/wpc-graph-isomorphism-in-p.R1.H2.R1.lean" "$build/$nested.lean"
+robust=OMAReductions/R_wpc_graph_isomorphism_in_p_R1_H2_R1_H2_R1
+cp "$root/reductions/wpc-graph-isomorphism-in-p.R1.H2.R1.H2.R1.lean" "$build/$robust.lean"
 
 # Generate the project import, just as tools/check.sh does. Its upstream main
 # contains the open conjecture. The axiom checks below detect any dependence on it.
@@ -23,11 +25,13 @@ lake env bash -eu -o pipefail -c '
   statement=$3
   reduction=$4
   nested=$5
+  robust=$6
   cd "$build"
   export LEAN_PATH="$build:$LEAN_PATH"
   lean -o "$statement.olean" "$statement.lean"
   lean -DwarningAsError=true -o "$reduction.olean" "$reduction.lean"
   lean -DwarningAsError=true -o "$nested.olean" "$nested.lean"
+  lean -DwarningAsError=true -o "$robust.olean" "$robust.lean"
   for module in Encoding PermutationSearch ExactDecision Cone Bipartite ConnectedBipartite \
       VertexSignature RootWalkSearch SpectralMoments WalkMoments RepeatedMoments SpectralCells SpectralCellMaps SpectralSigns \
       TranslationBlocks TranslationCandidates WalkDefect WalkPins WalkPinSearch WalkDefectSearch PairClasses PairPropagation MatchingConstraints SpectralRank SpectralJoin SpectralGadget \
@@ -58,7 +62,9 @@ lake env bash -eu -o pipefail -c '
       ExtremalHeader ExtremalHeaderMachine TriangleDispatch TriangleMatrixScan \
       TriangleInput TriangleClassification TriangleInputPort TriangleBitReader TriangleReadPort TriangleCleanup TriangleDecisionClock \
       TriangleCounterProgram TriangleCounterValidity TriangleCounterCompile TriangleCounterSimulation \
-      TriangleStructuralRead TriangleCounterBackend TriangleController TriangleClassifierMachine TriangleBranchEquivalence; do
+      TriangleStructuralRead TriangleCounterBackend TriangleController TriangleClassifierMachine TriangleBranchEquivalence \
+      CutVertexStructure SeparatorDefect SeparatorTwins TrueTwinQuotient TwinClassSearch TwoEdgeCut TwoEdgeMachine \
+      LiftSheetConnectivity LiftConnectivity DoubleLiftConnectivity DoubleLiftMachine RobustDecisionEquivalence; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -83,7 +89,11 @@ lake env bash -eu -o pipefail -c '
     echo "import ExtremalHeaderMachine"
     echo "import TriangleDispatch"
     echo "import TriangleMatrixScan"
-    echo "import TriangleBranchEquivalence"
+    echo "import RobustDecisionEquivalence"
+    echo "import CutVertexStructure"
+    echo "import TwinClassSearch"
+    echo "import TwoEdgeMachine"
+    echo "import LiftConnectivity"
     echo "import ExtremalTreeSearch"
     echo "import DiameterTwoQuery"
     echo "import LiftAntipodes"
@@ -179,6 +189,17 @@ lake env bash -eu -o pipefail -c '
         GraphIsoResearch.TriangleDecisionClock.package \
         GraphIsoResearch.TriangleController.compute \
         GraphIsoResearch.TriangleClassifierMachine.decides \
+        GraphIsoResearch.CutVertexStructure.{no_cut_partition,delete_connected} \
+        GraphIsoResearch.SeparatorDefect.{side_sizes,budget,defect_bound} \
+        GraphIsoResearch.SeparatorTwins.count \
+        GraphIsoResearch.TrueTwinQuotient.row_iso_iff \
+        GraphIsoResearch.TwinClassSearch.{correct,separator_trials} \
+        GraphIsoResearch.TwoEdgeCut.{canonical_cut,iso_iff_order} \
+        GraphIsoResearch.TwoEdgeMachine.decides \
+        GraphIsoResearch.LiftConnectivity.{connected_of_cross_matching,complete_query_delete_one,diameter_two_query_delete_lt,diameter_two_query_triangle,empty_input_has_small_cut} \
+        GraphIsoResearch.DoubleLiftConnectivity.{queryTwice_order,regular_query_delete_lt,delete_lt_order_div_32} \
+        GraphIsoResearch.DoubleLiftMachine.first_child \
+        GraphIsoResearch.RobustDecisionEquivalence.iff_unrestricted \
         GraphIsoResearch.TriangleBranchEquivalence.iff_unrestricted \
         GraphIsoResearch.TriangleDispatch.compute \
         GraphIsoResearch.TriangleMatrixScan.{correct,scan_value,read_bound} \
@@ -259,7 +280,7 @@ lake env bash -eu -o pipefail -c '
     done
   } > Audit.lean
   lean Audit.lean | tee axioms.txt
-' bash "$src" "$build" "$statement" "$reduction" "$nested"
+' bash "$src" "$build" "$statement" "$reduction" "$nested" "$robust"
 
 python3 - "$build/axioms.txt" <<'PYTHON'
 import re
