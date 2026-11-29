@@ -11,6 +11,8 @@ statement=OMAStatements/S_wpc_graph_isomorphism_in_p
 cp "$root/statements/wpc-graph-isomorphism-in-p.lean" "$build/$statement.lean"
 reduction=OMAReductions/R_wpc_graph_isomorphism_in_p_R1
 cp "$root/reductions/wpc-graph-isomorphism-in-p.R1.lean" "$build/$reduction.lean"
+nested=OMAReductions/R_wpc_graph_isomorphism_in_p_R1_H2_R1
+cp "$root/reductions/wpc-graph-isomorphism-in-p.R1.H2.R1.lean" "$build/$nested.lean"
 
 # Generate the project import, just as tools/check.sh does. Its upstream main
 # contains the open conjecture. The axiom checks below detect any dependence on it.
@@ -20,10 +22,12 @@ lake env bash -eu -o pipefail -c '
   build=$2
   statement=$3
   reduction=$4
+  nested=$5
   cd "$build"
   export LEAN_PATH="$build:$LEAN_PATH"
   lean -o "$statement.olean" "$statement.lean"
   lean -DwarningAsError=true -o "$reduction.olean" "$reduction.lean"
+  lean -DwarningAsError=true -o "$nested.olean" "$nested.lean"
   for module in Encoding PermutationSearch ExactDecision Cone Bipartite ConnectedBipartite \
       VertexSignature RootWalkSearch SpectralMoments WalkMoments RepeatedMoments SpectralCells SpectralCellMaps SpectralSigns \
       TranslationBlocks TranslationCandidates WalkDefect WalkPins WalkPinSearch WalkDefectSearch PairClasses PairPropagation MatchingConstraints SpectralRank SpectralJoin SpectralGadget \
@@ -54,7 +58,7 @@ lake env bash -eu -o pipefail -c '
       ExtremalHeader ExtremalHeaderMachine TriangleDispatch TriangleMatrixScan \
       TriangleInput TriangleClassification TriangleInputPort TriangleBitReader TriangleReadPort TriangleCleanup TriangleDecisionClock \
       TriangleCounterProgram TriangleCounterValidity TriangleCounterCompile TriangleCounterSimulation \
-      TriangleStructuralRead TriangleCounterBackend TriangleController TriangleClassifierMachine; do
+      TriangleStructuralRead TriangleCounterBackend TriangleController TriangleClassifierMachine TriangleBranchEquivalence; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -79,7 +83,7 @@ lake env bash -eu -o pipefail -c '
     echo "import ExtremalHeaderMachine"
     echo "import TriangleDispatch"
     echo "import TriangleMatrixScan"
-    echo "import TriangleClassifierMachine"
+    echo "import TriangleBranchEquivalence"
     echo "import ExtremalTreeSearch"
     echo "import DiameterTwoQuery"
     echo "import LiftAntipodes"
@@ -175,6 +179,7 @@ lake env bash -eu -o pipefail -c '
         GraphIsoResearch.TriangleDecisionClock.package \
         GraphIsoResearch.TriangleController.compute \
         GraphIsoResearch.TriangleClassifierMachine.decides \
+        GraphIsoResearch.TriangleBranchEquivalence.iff_unrestricted \
         GraphIsoResearch.TriangleDispatch.compute \
         GraphIsoResearch.TriangleMatrixScan.{correct,scan_value,read_bound} \
         GraphIsoResearch.CliqueIncidence.{extends_iff,signature_eq_iff_true_twins,marked_query_iff} \
@@ -254,7 +259,7 @@ lake env bash -eu -o pipefail -c '
     done
   } > Audit.lean
   lean Audit.lean | tee axioms.txt
-' bash "$src" "$build" "$statement" "$reduction"
+' bash "$src" "$build" "$statement" "$reduction" "$nested"
 
 python3 - "$build/axioms.txt" <<'PYTHON'
 import re
