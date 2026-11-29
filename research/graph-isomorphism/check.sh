@@ -24,7 +24,8 @@ lake env bash -eu -o pipefail -c '
       VertexSignature PairClasses MatchingConstraints SpectralRank SpectralJoin SpectralGadget \
       SpectralEmbedding SpectralNullity SpectralComplement SpectralDoubleEmbedding SpectralObstruction \
       MachineStacks MachineSimulation MachineGrowth MachineComposition MachineCompare CanonicalWord \
-      MachineReduction MachineColorQueries OrdinaryQueries AlignmentSearch PinnedColors DecisionSearch; do
+      MachineReduction MachineColorQueries OrdinaryQueries AlignmentSearch PinnedColors DecisionSearch \
+      LiftOverlap LiftAlignment LiftCancellation LiftGeometry LiftParity LiftParityIso CompleteLift; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -32,6 +33,8 @@ lake env bash -eu -o pipefail -c '
     echo "import ExactDecision"
     echo "import MachineReduction"
     echo "import DecisionSearch"
+    echo "import CompleteLift"
+    echo "import LiftParity"
     echo "import ConnectedBipartite"
     echo "import VertexSignature"
     echo "import PairClasses"
@@ -39,6 +42,10 @@ lake env bash -eu -o pipefail -c '
     echo "import SpectralEmbedding"
     echo "import SpectralObstruction"
     for decl in \
+        GraphIsoResearch.LiftOverlap.{same_sheet_iff,lift_iso_iff} \
+        GraphIsoResearch.LiftGeometry.mates_walk_length_ge_three \
+        GraphIsoResearch.LiftParity.{rootPairs_length,check_eq_true_iff_lift_iso} \
+        GraphIsoResearch.CompleteLift.{encode_order,encode_iso_iff,query_correct,embed_iso_iff,iso_iff_passing_alignment,encode_walk_length,encode_connected,encode_degree} \
         GraphIsoResearch.MachineComposition.compose \
         GraphIsoResearch.MachineCompare.compute \
         OMA.S_wpc_graph_isomorphism_in_p.{canWord_eq_iff,solve_of_invariant,solve_of_canonical_words,solve_of_alignment} \
