@@ -23,23 +23,4 @@ theorem promise_equivalence (prep : Preprocess) :
   · intro h
     exact ⟨isIsomorphic, h, fun _ _ _ _ _ _ _ _ => rfl⟩
 
-/-- The diameter clauses in H2 follow from the other two promises alone. -/
-theorem solver_specification : H2 ↔
-    ∃ a : FiniteGraph × FiniteGraph → Bool,
-      Nonempty (Turing.TM2ComputableInPolyTime encodeGraphPair encodeBool a) ∧
-      ∀ g h : FiniteGraph, g.graph.Connected → h.graph.Connected →
-        (∀ u, 2 * (Nat.card (g.graph.neighborSet u) + 1) = g.n) →
-        (∀ v, 2 * (Nat.card (h.graph.neighborSet v) + 1) = h.n) →
-        a (g,h) = isIsomorphic (g,h) := by
-  classical
-  constructor
-  · rintro ⟨a, machine, correct⟩
-    refine ⟨a, machine, ?_⟩
-    intro g h cg ch rg rh
-    exact correct g h cg ch rg rh
-      (PromiseDiameter.walk_le_three g.graph cg (by simpa using rg))
-      (PromiseDiameter.walk_le_three h.graph ch (by simpa using rh))
-  · rintro ⟨a, machine, correct⟩
-    exact ⟨a, machine, fun g h cg ch rg rh _ _ => correct g h cg ch rg rh⟩
-
 end GraphIsoResearch.LiftReductionAudit

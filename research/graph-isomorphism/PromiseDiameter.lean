@@ -1,3 +1,4 @@
+import OMAReductions.R_wpc_graph_isomorphism_in_p_R1
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Combinatorics.SimpleGraph.Finite
 import Mathlib.Tactic
@@ -72,5 +73,35 @@ theorem walk_le_three (hconn : G.Connected)
       | cons hxy p ih => exact fun hx => ih (hstay hxy hx)
     obtain ⟨p⟩ := hconn u v
     exact (hvnot (hwalk p (by simp [closed]))).elim
+
+open OMA.S_wpc_graph_isomorphism_in_p
+
+/-- The exact H2 premise with the implied walk hypotheses removed. -/
+def SimplifiedH2 : Prop :=
+  ∃ a : FiniteGraph × FiniteGraph → Bool,
+    Nonempty (Turing.TM2ComputableInPolyTime encodeGraphPair encodeBool a) ∧
+    ∀ g h : FiniteGraph,
+      g.graph.Connected → h.graph.Connected →
+      (∀ u, 2 * (Nat.card (g.graph.neighborSet u) + 1) = g.n) →
+      (∀ u, 2 * (Nat.card (h.graph.neighborSet u) + 1) = h.n) →
+      a (g,h) = isIsomorphic (g,h)
+
+theorem h2_iff_simplified : OMA.R_wpc_graph_isomorphism_in_p_R1.H2 ↔ SimplifiedH2 := by
+  classical
+  constructor
+  · rintro ⟨a, ht, hc⟩
+    refine ⟨a, ht, ?_⟩
+    intro g h hg hh hgr hhr
+    apply hc g h hg hh hgr hhr
+    · intro u v
+      apply walk_le_three g.graph hg _ u v
+      simpa using hgr
+    · intro u v
+      apply walk_le_three h.graph hh _ u v
+      simpa using hhr
+  · rintro ⟨a, ht, hc⟩
+    refine ⟨a, ht, ?_⟩
+    intro g h hg hh hgr hhr _ _
+    exact hc g h hg hh hgr hhr
 
 end GraphIsoResearch.PromiseDiameter

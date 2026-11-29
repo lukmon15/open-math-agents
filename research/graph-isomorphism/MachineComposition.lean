@@ -42,6 +42,10 @@ private def right : Context N.Γ (Alphabet M N) N.Λ (M.Λ ⊕ N.Λ) N.σ (M.σ 
   update := rightStacks_update M N bridge
   finish := none
 
+/-- The two compilation contexts also support calls with live private stacks. -/
+abbrev leftContext := left M N
+abbrev rightContext := right M N bridge
+
 noncomputable def machine : FinTM2 where
   K := Index M N
   k₀ := leftIndex M N M.k₀

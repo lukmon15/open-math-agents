@@ -5,7 +5,6 @@ import Mathlib.Tactic
 /-! Unary vertex layout control for the signed complete lift. -/
 namespace GraphIsoResearch.LiftVertexMachine
 open Turing Turing.TM2 Polynomial
-set_option backward.isDefEq.respectTransparency false
 
 inductive VertexType
   | cone | original | padding
@@ -128,6 +127,8 @@ theorem run_original (work : List Unit) (out : List VertexType) (reg : Bool) :
       (machine.step (scan true [] (x::xs) out reg)) = _
     rw [step_orig_cons, ih]
     apply congrArg (fun l : List VertexType => some (haltList machine l))
+    change ([.cone,.cone] ++ List.replicate xs.length .original ++ .original :: out : List VertexType) =
+      ([.cone,.cone] ++ List.replicate (xs.length+1) .original ++ out : List VertexType)
     rw [List.replicate_succ']
     simp only [List.cons_append, List.nil_append]
     rw [List.append_assoc]
@@ -147,6 +148,8 @@ theorem run_padding (xs work : List Unit) (out : List VertexType) (reg : Bool) :
       (machine.step (scan false [] work out reg)) = _
     rw [step_pad_nil, run_original]
     apply congrArg (fun l : List VertexType => some (haltList machine l))
+    change ([.cone,.cone] ++ List.replicate work.length .original ++ (List.replicate 5 .padding ++ out) : List VertexType) =
+      ([.cone,.cone] ++ List.replicate work.length .original ++ List.replicate 5 .padding ++ out : List VertexType)
     simp only [List.cons_append, List.nil_append]
     rw [List.append_assoc]
   | cons x xs ih =>
@@ -161,6 +164,10 @@ theorem run_padding (xs work : List Unit) (out : List VertexType) (reg : Bool) :
     have hepad : 3 * (xs.length + 1) + 5 = (3*xs.length+5)+3 := by omega
     rw [heorig, heorig2, hepad, List.replicate_succ', List.replicate_add]
     apply congrArg (fun l : List VertexType => some (haltList machine l))
+    change ([.cone,.cone] ++ (List.replicate xs.length .original ++ List.replicate work.length .original ++
+      [.original]) ++ List.replicate (3*xs.length+5) .padding ++ (.padding :: .padding :: .padding :: out) : List VertexType) =
+      ([.cone,.cone] ++ (List.replicate xs.length .original ++ List.replicate work.length .original ++
+      [.original]) ++ List.replicate (3*xs.length+5+3) .padding ++ out : List VertexType)
     simp only [List.cons_append, List.nil_append]
     simp [List.replicate_add, -List.replicate_append_replicate, List.append_assoc]
 
@@ -177,7 +184,11 @@ def outputs (xs : List Unit) :
     change (flip Option.bind machine.step)^[2*xs.length+2] (some (scan false xs [] [] false)) =
       some (haltList machine ([.cone,.cone] ++ List.replicate xs.length .original ++
         List.replicate (3*xs.length+5) .padding))
-    simpa only [List.append_nil] using hr
+    change (flip Option.bind machine.step)^[2*xs.length+2] (some (scan false xs [] [] false)) =
+      some (haltList machine (([.cone,.cone] ++ List.replicate xs.length .original ++
+        List.replicate (3*xs.length+5) .padding ++ []) : List VertexType)) at hr
+    rw [List.append_nil] at hr
+    exact hr
   steps_le_m := le_rfl
 
 noncomputable def compute :

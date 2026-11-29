@@ -54,6 +54,17 @@ theorem install_update (s : ∀ k, List (A k)) (saved : ∀ j, List (B j)) (k : 
         at_port]
   · rw [off_port _ _ _ _ h, Function.update_of_ne (fun he => h ⟨k,he.symm⟩), off_port _ _ _ _ h]
 
+omit [DecidableEq K] [DecidableEq J] in
+theorem install_eq (s : ∀ k, List (A k)) (saved target : ∀ j, List (B j))
+    (onPort : ∀ k, (s k).map (p.symbol k) = target (p.index k))
+    (outside : ∀ j, (¬∃ k, p.index k = j) → saved j = target j) :
+    p.install s saved = target := by
+  funext j
+  by_cases h : ∃ k, p.index k = j
+  · obtain ⟨k,rfl⟩ := h
+    exact (p.at_port s saved k).trans (onPort k)
+  · exact (p.off_port s saved j h).trans (outside j h)
+
 /-- Reuse any machine's finite register and label embeddings while assigning
 its stacks to arbitrary distinct positions in the enclosing controller. -/
 noncomputable def context (saved : ∀ j, List (B j)) (labels : L ↪ P) (ret : Option P)

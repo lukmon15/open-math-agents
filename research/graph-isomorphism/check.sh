@@ -37,11 +37,19 @@ lake env bash -eu -o pipefail -c '
       LiftMarkedRow LiftRowLayout LiftIndexedEmitMachine LiftMarkMachine LiftCounterMachine LiftStreaming \
       LiftStreamPair LiftCellMachine LiftCellSchedule LiftScheduleMachine LiftCellWorkspace LiftGraphStart \
       LiftVertexMachine LiftPlanMachine LiftIndexedPlan LiftInitMachine LiftRowFlush LiftRowPass \
-      LiftSeparator MachinePorts PromiseDiameter LiftReductionAudit; do
+      LiftSeparator MachinePorts MachineRetain LiftGraphCount PromiseDiameter LiftReductionAudit LiftMatrixDriver LiftTableEval \
+      MachinePairMap MachinePairTransfer MachinePairMapCalls MachinePairDriver LiftTableGen \
+      LiftFinishMatrix LiftWholeGraph LiftWholeHead LiftWholeTail LiftWholeClock LiftPreprocessingProof LiftDecisionEquivalence; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
   {
+    echo "import LiftDecisionEquivalence"
+    echo "import LiftPreprocessingProof"
+    echo "import LiftGraphCount"
+    echo "import LiftMatrixDriver"
+    echo "import LiftTableEval"
+    echo "import MachinePairMapCalls"
     echo "import LiftReductionAudit"
     echo "import LiftInitMachine"
     echo "import LiftIndexedPlan"
@@ -74,7 +82,13 @@ lake env bash -eu -o pipefail -c '
     echo "import SpectralEmbedding"
     echo "import SpectralObstruction"
     for decl in \
-        GraphIsoResearch.LiftReductionAudit.{preprocessing_suffices,promise_equivalence,solver_specification} \
+        GraphIsoResearch.LiftDecisionEquivalence.iff_connected_regular \
+        GraphIsoResearch.LiftPreprocessingProof.{run,single,first_child} \
+        GraphIsoResearch.LiftGraphCount.run \
+        GraphIsoResearch.PromiseDiameter.h2_iff_simplified \
+        GraphIsoResearch.LiftTableEval.run_table \
+        GraphIsoResearch.MachinePairMapCalls.run_pair \
+        GraphIsoResearch.LiftReductionAudit.{preprocessing_suffices,promise_equivalence} \
         GraphIsoResearch.LiftInitMachine.outputs \
         GraphIsoResearch.LiftIndexedPlan.run \
         GraphIsoResearch.LiftCellWorkspace.call_row \
