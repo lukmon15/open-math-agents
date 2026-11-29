@@ -39,6 +39,10 @@ There is a counting explanation for the unmarked result. Classify each ordered p
 
 More generally, the embedding preserves indistinguishability in the bijective pebble game with any fixed number of pebbles. Keep a base pebble for each marked copy of an original vertex. When a pebble is picked up, use the input defender's next bijection on original vertices and use fixed matches on apex and padding. Apply that single bijection on both layers. A move onto a copy of an original vertex plays its base move. A move onto an added vertex leaves that base pebble unused. Equality of base coordinates, their categories, original adjacency, and sheet bits then agree on every marked pair, which preserves adjacency in the lift. This transfers variable-count lower bounds for the input graphs to this family with only a linear increase in order. This game argument is informal. [Cai, Fürer, and Immerman](https://people.cs.umass.edu/~immerman/pub/opt.pdf)
 
+## Quadratic alignment
+
+The [rounding proof and counterexample](QuadraticAlignment.md) characterize graph isomorphism by a rational doubly stochastic matrix whose quadratic entrywise errors are below $1/n^4$. The proof recovers a permutation by bipartite matching. A 20-vertex connected regular example has a strict local minimum with positive error even when the matrix must intertwine the input adjacencies. This leaves the search for a globally accurate matrix as the open step.
+
 ## Spectral approach
 
 The [spectral construction](SpectralPerturbations.md) embeds unrestricted graph isomorphism into connected graphs with two large eigenspaces. Starting from an arbitrary $n$-vertex graph produces $64n+144$ vertices. Every perturbation of rank at most $n$ leaves eigenspaces of dimension at least two at both $0$ and $-1$. The proof works over any field of characteristic zero. [Embedding and dimensions](SpectralObstruction.lean)

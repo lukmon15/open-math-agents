@@ -25,7 +25,8 @@ lake env bash -eu -o pipefail -c '
       SpectralEmbedding SpectralNullity SpectralComplement SpectralDoubleEmbedding SpectralObstruction \
       MachineStacks MachineSimulation MachineGrowth MachineComposition MachineCompare CanonicalWord \
       MachineReduction MachineColorQueries OrdinaryQueries AlignmentSearch PinnedColors DecisionSearch \
-      LiftOverlap LiftAlignment LiftCancellation LiftGeometry LiftParity LiftParityIso CompleteLift; do
+      LiftOverlap LiftAlignment LiftCancellation LiftGeometry LiftParity LiftParityIso CompleteLift \
+      QuadraticMatching QuadraticResidual QuadraticDecision QuadraticRounding QuadraticTrap; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -34,6 +35,8 @@ lake env bash -eu -o pipefail -c '
     echo "import MachineReduction"
     echo "import DecisionSearch"
     echo "import CompleteLift"
+    echo "import QuadraticDecision"
+    echo "import QuadraticTrap"
     echo "import LiftParity"
     echo "import ConnectedBipartite"
     echo "import VertexSignature"
@@ -42,6 +45,10 @@ lake env bash -eu -o pipefail -c '
     echo "import SpectralEmbedding"
     echo "import SpectralObstruction"
     for decl in \
+        GraphIsoResearch.QuadraticDecision.official_iff \
+        GraphIsoResearch.QuadraticResidual.residual_eq_abs \
+        GraphIsoResearch.QuadraticRounding.exists_diagonal_le_three_mean \
+        GraphIsoResearch.QuadraticTrap.strict_best_response \
         GraphIsoResearch.LiftOverlap.{same_sheet_iff,lift_iso_iff} \
         GraphIsoResearch.LiftGeometry.mates_walk_length_ge_three \
         GraphIsoResearch.LiftParity.{rootPairs_length,check_eq_true_iff_lift_iso} \
