@@ -15,6 +15,16 @@ The [problem statement](../../statements/wpc-graph-isomorphism-in-p.lean) asks f
 
 The 2-SAT route requires a way to find complete candidate lists of size at most two. In a regular graph, every vertex has the same degree and the same multiset of neighbor degrees, so these signatures alone can leave an arbitrarily large class. The connected bipartite construction would turn an algorithm for its image into an algorithm for general graphs. Its Lean results establish the graph properties and vertex bound. A full submission also needs an implementation with a polynomial step bound in the project's machine model.
 
+## From vertex alignment to the exact machine target
+
+[MachineComposition.lean](MachineComposition.lean) constructs a polynomial-time stack machine for the composition of any two machines in the official model. The two phases share the intermediate stack. The simulation takes the sum of their step counts, and the proof bounds the intermediate word length in terms of the initial input length. [MachineCompare.lean](MachineCompare.lean) compares synchronously padded words in exactly one step per cell plus one output step.
+
+[MachineReduction.lean](MachineReduction.lean) uses these machines to prove the official target conditional on a polynomial-time procedure that produces aligned words. The alignment may depend on both inputs. Each output graph must represent its corresponding input, and isomorphic inputs must produce equal encodings. A single complete invariant for each graph also suffices. The preprocessing hypothesis includes reading the official graph-pair encoding and writing the padded output.
+
+[DecisionSearch.lean](DecisionSearch.lean) reconstructs a vertex bijection from an exact oracle for the original uncolored decision predicate. On graphs of equal order $n$, it tests at most $n^2$ partial extensions. Each actual oracle call is an uncolored graph pair in the official input type. If $B=n(n+3)$, each graph has at most $B$ vertices and the encoded pair uses at most $3B^2+6B+4$ bits. These are query and size bounds. A polynomial-time implementation of the unrestricted oracle remains missing.
+
+[CanonicalWord.lean](CanonicalWord.lean) proves completeness of the lexicographically least official graph encoding over all relabelings. The [row-major minimum reduction](MinimumWord.md) explains why this particular preprocessing choice would also give a polynomial algorithm for CLIQUE. The joint alignment theorem leaves the choice of representatives open.
+
 ## Spectral approach
 
 The [spectral construction](SpectralPerturbations.md) embeds unrestricted graph isomorphism into connected graphs with two large eigenspaces. Starting from an arbitrary $n$-vertex graph produces $64n+144$ vertices. Every perturbation of rank at most $n$ leaves eigenspaces of dimension at least two at both $0$ and $-1$. The proof works over any field of characteristic zero. [Embedding and dimensions](SpectralObstruction.lean)

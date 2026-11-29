@@ -22,12 +22,16 @@ lake env bash -eu -o pipefail -c '
   lean -o "$statement.olean" "$statement.lean"
   for module in Encoding PermutationSearch ExactDecision Cone Bipartite ConnectedBipartite \
       VertexSignature PairClasses MatchingConstraints SpectralRank SpectralJoin SpectralGadget \
-      SpectralEmbedding SpectralNullity SpectralComplement SpectralDoubleEmbedding SpectralObstruction; do
+      SpectralEmbedding SpectralNullity SpectralComplement SpectralDoubleEmbedding SpectralObstruction \
+      MachineStacks MachineSimulation MachineGrowth MachineComposition MachineCompare CanonicalWord \
+      MachineReduction MachineColorQueries OrdinaryQueries AlignmentSearch PinnedColors DecisionSearch; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
   {
     echo "import ExactDecision"
+    echo "import MachineReduction"
+    echo "import DecisionSearch"
     echo "import ConnectedBipartite"
     echo "import VertexSignature"
     echo "import PairClasses"
@@ -35,6 +39,10 @@ lake env bash -eu -o pipefail -c '
     echo "import SpectralEmbedding"
     echo "import SpectralObstruction"
     for decl in \
+        GraphIsoResearch.MachineComposition.compose \
+        GraphIsoResearch.MachineCompare.compute \
+        OMA.S_wpc_graph_isomorphism_in_p.{canWord_eq_iff,solve_of_invariant,solve_of_canonical_words,solve_of_alignment} \
+        GraphIsoResearch.DecisionSearch.{oracle_exact,recover_correct,query_count,query_length} \
         GraphIsoResearch.SpectralEmbedding.{embed_vertex_count,embed_iso_iff_any_order,embed_walk_le_two} \
         GraphIsoResearch.SpectralNullity.{joined_nullity_charZero,rank_needed} \
         GraphIsoResearch.SpectralDoubleEmbedding.{doubleEmbed_connected,doubleEmbed_vertex_count} \
