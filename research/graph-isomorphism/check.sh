@@ -30,11 +30,14 @@ lake env bash -eu -o pipefail -c '
       QuadraticSupport PendantPaths CrossAlignment QuadraticMask QuadraticCrossFace \
       LiftBitLayout LiftFraming LiftHeader LiftPreprocess LiftPromise LiftSize StreamTransferMachine \
       LiftDelimiterMachine LiftUnframeMachine LiftHeaderMachine LiftFramedHeader LiftRowMachine \
-      LiftMarkedRow LiftRowLayout; do
+      LiftMarkedRow LiftRowLayout LiftMarkMachine LiftCounterMachine LiftStreaming LiftStreamPair; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
   {
+    echo "import LiftStreamPair"
+    echo "import LiftMarkMachine"
+    echo "import LiftCounterMachine"
     echo "import LiftPreprocess"
     echo "import LiftSize"
     echo "import LiftFramedHeader"
@@ -56,6 +59,9 @@ lake env bash -eu -o pipefail -c '
     echo "import SpectralEmbedding"
     echo "import SpectralObstruction"
     for decl in \
+        GraphIsoResearch.LiftStreamPair.readPair_correct \
+        GraphIsoResearch.LiftMarkMachine.compute \
+        GraphIsoResearch.LiftCounterMachine.outputs \
         GraphIsoResearch.CompleteLift.{query_promise,query_continuation} \
         GraphIsoResearch.LiftPreprocess.preprocess_correct \
         GraphIsoResearch.LiftSize.pair_length \
