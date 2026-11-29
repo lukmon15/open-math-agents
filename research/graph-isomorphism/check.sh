@@ -25,7 +25,8 @@ lake env bash -eu -o pipefail -c '
   lean -o "$statement.olean" "$statement.lean"
   lean -DwarningAsError=true -o "$reduction.olean" "$reduction.lean"
   for module in Encoding PermutationSearch ExactDecision Cone Bipartite ConnectedBipartite \
-      VertexSignature RootWalkSearch SpectralMoments WalkMoments PairClasses PairPropagation MatchingConstraints SpectralRank SpectralJoin SpectralGadget \
+      VertexSignature RootWalkSearch SpectralMoments WalkMoments RepeatedMoments SpectralCells SpectralCellMaps SpectralSigns \
+      TranslationBlocks TranslationCandidates WalkDefect WalkPins WalkPinSearch WalkDefectSearch PairClasses PairPropagation MatchingConstraints SpectralRank SpectralJoin SpectralGadget \
       SpectralEmbedding SpectralNullity SpectralComplement SpectralDoubleEmbedding SpectralObstruction \
       MachineStacks MachineSimulation MachineGrowth MachineComposition MachineCompare CanonicalWord \
       MachineReduction MachineColorQueries OrdinaryQueries AlignmentSearch PinnedColors DecisionSearch \
@@ -46,6 +47,11 @@ lake env bash -eu -o pipefail -c '
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
   {
+    echo "import RepeatedMoments"
+    echo "import SpectralCellMaps"
+    echo "import SpectralSigns"
+    echo "import TranslationCandidates"
+    echo "import WalkDefectSearch"
     echo "import WalkMoments"
     echo "import CrownProfiles"
     echo "import RootWalkSearch"
@@ -102,6 +108,16 @@ lake env bash -eu -o pipefail -c '
         GraphIsoResearch.PairPropagation.{constraints_length,search_iff_pinnedIso,search_iff_colorIso,witness_correct} \
         GraphIsoResearch.CrownProfiles.{three_same,profile_class_card,regular,connected,short_walks} \
         GraphIsoResearch.WalkMoments.{column_eq_power,profile_eq_iff,search_correct_of_visible_root} \
+        GraphIsoResearch.RepeatedMoments.{power_entries_eq_iff,profile_eq_iff_all} \
+        GraphIsoResearch.SpectralCells.{anchored_separates_cell} \
+        GraphIsoResearch.SpectralCellMaps.{candidates_length,candidate_agrees} \
+        GraphIsoResearch.SpectralSigns.{transitive_iff_single_coset,three_points_not_transitive} \
+        GraphIsoResearch.TranslationBlocks.{coset_iff,compatible_ternary} \
+        GraphIsoResearch.TranslationCandidates.{simultaneous_coset_iff,filter_candidates_iff,filtered_candidates_card} \
+        GraphIsoResearch.WalkDefect.{rank_le_profiles} \
+        GraphIsomorphismResearch.WalkPins.{injOn_unpinned,pins_length} \
+        GraphIsoResearch.WalkPinSearch.{images_length,search_correct} \
+        GraphIsoResearch.WalkDefectSearch.{correct,trials_eq,trials_le} \
         GraphIsoResearch.BlowupCancel.cancel \
         GraphIsoResearch.TwinMatching.trim_decorated \
         GraphIsoResearch.LiftDecisionEquivalence.iff_connected_regular \
