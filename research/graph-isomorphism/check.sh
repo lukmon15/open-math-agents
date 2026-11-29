@@ -21,7 +21,8 @@ lake env bash -eu -o pipefail -c '
   export LEAN_PATH="$build:$LEAN_PATH"
   lean -o "$statement.olean" "$statement.lean"
   for module in Encoding PermutationSearch ExactDecision Cone Bipartite ConnectedBipartite \
-      VertexSignature PairClasses MatchingConstraints; do
+      VertexSignature PairClasses MatchingConstraints SpectralRank SpectralJoin SpectralGadget \
+      SpectralEmbedding SpectralNullity SpectralComplement SpectralDoubleEmbedding SpectralObstruction; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -31,7 +32,13 @@ lake env bash -eu -o pipefail -c '
     echo "import VertexSignature"
     echo "import PairClasses"
     echo "import MatchingConstraints"
+    echo "import SpectralEmbedding"
+    echo "import SpectralObstruction"
     for decl in \
+        GraphIsoResearch.SpectralEmbedding.{embed_vertex_count,embed_iso_iff_any_order,embed_walk_le_two} \
+        GraphIsoResearch.SpectralNullity.{joined_nullity_charZero,rank_needed} \
+        GraphIsoResearch.SpectralDoubleEmbedding.{doubleEmbed_connected,doubleEmbed_vertex_count} \
+        GraphIsoResearch.SpectralObstruction.{doubleJoin_iso_iff,two_repeated_eigenvalues} \
         OMA.S_wpc_graph_isomorphism_in_p.{encodeGraphPair_length,encodeGraphPair_injective,graphSearch_eq_isIsomorphic} \
         GraphIsoResearch.ConnectedBipartite.{encode_iso_iff,encode_connected,encode_bipartite,encode_vertex_count_le,short_between} \
         GraphIsomorphismResearch.{degreeSignature_search_correct,signatureExample_injective} \

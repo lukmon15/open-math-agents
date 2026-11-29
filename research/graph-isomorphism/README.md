@@ -15,6 +15,14 @@ The [problem statement](../../statements/wpc-graph-isomorphism-in-p.lean) asks f
 
 The 2-SAT route requires a way to find complete candidate lists of size at most two. In a regular graph, every vertex has the same degree and the same multiset of neighbor degrees, so these signatures alone can leave an arbitrarily large class. The connected bipartite construction would turn an algorithm for its image into an algorithm for general graphs. Its Lean results establish the graph properties and vertex bound. A full submission also needs an implementation with a polynomial step bound in the project's machine model.
 
+## Spectral approach
+
+The [spectral construction](SpectralPerturbations.md) embeds unrestricted graph isomorphism into connected graphs with two large eigenspaces. Starting from an arbitrary $n$-vertex graph produces $64n+144$ vertices. Every perturbation of rank at most $n$ leaves eigenspaces of dimension at least two at both $0$ and $-1$. The proof works over any field of characteristic zero. [Embedding and dimensions](SpectralObstruction.lean)
+
+## Check of a claimed polynomial bound
+
+Karatzas's May 2026 presentation claimed a polynomial bound for connected bipartite graphs. The author's November technical note on the stabilizer-chain algorithm gives a polynomial bound conditional on a fixed-polynomial bound for the largest search tree. The note gives an exponential unconditional estimate for that algorithm. The missing worst-case bound prevents using it to close the connected bipartite reduction here. [May presentation](https://www.youtube.com/watch?v=Z9Kv3u8R0aA) · [November note](https://doi.org/10.5281/zenodo.23942798)
+
 ## Reproduce the checks
 
 Run `research/graph-isomorphism/check.sh` from a checkout with the project's pinned Lean environment installed. Set `OMA_FC` to use an existing formal-conjectures checkout. The script builds in a temporary directory, compiles the original statement as an import, checks every research module and audits the axioms of the main results. Lean reports the expected proof hole in the imported problem statement.
