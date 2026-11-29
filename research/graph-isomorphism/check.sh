@@ -25,7 +25,7 @@ lake env bash -eu -o pipefail -c '
   lean -o "$statement.olean" "$statement.lean"
   lean -DwarningAsError=true -o "$reduction.olean" "$reduction.lean"
   for module in Encoding PermutationSearch ExactDecision Cone Bipartite ConnectedBipartite \
-      VertexSignature PairClasses MatchingConstraints SpectralRank SpectralJoin SpectralGadget \
+      VertexSignature RootWalkSearch SpectralMoments WalkMoments PairClasses PairPropagation MatchingConstraints SpectralRank SpectralJoin SpectralGadget \
       SpectralEmbedding SpectralNullity SpectralComplement SpectralDoubleEmbedding SpectralObstruction \
       MachineStacks MachineSimulation MachineGrowth MachineComposition MachineCompare CanonicalWord \
       MachineReduction MachineColorQueries OrdinaryQueries AlignmentSearch PinnedColors DecisionSearch \
@@ -37,15 +37,21 @@ lake env bash -eu -o pipefail -c '
       LiftMarkedRow LiftRowLayout LiftIndexedEmitMachine LiftMarkMachine LiftCounterMachine LiftStreaming \
       LiftStreamPair LiftCellMachine LiftCellSchedule LiftScheduleMachine LiftCellWorkspace LiftGraphStart \
       LiftVertexMachine LiftPlanMachine LiftIndexedPlan LiftInitMachine LiftRowFlush LiftRowPass \
-      LiftSeparator MachinePorts MachineRetain LiftGraphCount PromiseDiameter LiftReductionAudit LiftMatrixDriver LiftTableEval \
+      LiftSeparator MachinePorts MachineRetain LiftGraphCount PromiseDiameter CrownProfiles LiftReductionAudit LiftMatrixDriver LiftTableEval \
       MachinePairMap MachinePairTransfer MachinePairMapCalls MachinePairDriver LiftTableGen \
       LiftFinishMatrix LiftWholeGraph LiftWholeHead LiftWholeTail LiftWholeClock LiftPreprocessingProof LiftDecisionEquivalence \
       LiftAntipodes BlowupCancel TwinMatching SwitchedFiberRecovery DiameterTwoSwitch \
-      DiameterTwoSheet DiameterTwoRecovery DiameterTwoQuery; do
+      DiameterTwoSheet DiameterTwoRecovery DiameterTwoQuery PrimeModules; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
   {
+    echo "import WalkMoments"
+    echo "import CrownProfiles"
+    echo "import RootWalkSearch"
+    echo "import SpectralMoments"
+    echo "import PrimeModules"
+    echo "import PairPropagation"
     echo "import DiameterTwoQuery"
     echo "import LiftAntipodes"
     echo "import BlowupCancel"
@@ -90,6 +96,12 @@ lake env bash -eu -o pipefail -c '
     for decl in \
         GraphIsoResearch.DiameterTwoQuery.{order,degree_condition,walks,correct} \
         GraphIsoResearch.LiftAntipodes.{opposite_of_far,marked_queries_iso_iff} \
+        GraphIsoResearch.RootWalkSearch.{search_correct,search_correct_of_det_ne_zero,column_bound,example8_connected,example8_regular,example8_separates} \
+        GraphIsoResearch.PrimeModules.{substituteIso,switched_prime} \
+        GraphIsoResearch.SpectralMoments.{moments_eq_iff,power_entry,power_entries_eq_iff} \
+        GraphIsoResearch.PairPropagation.{constraints_length,search_iff_pinnedIso,search_iff_colorIso,witness_correct} \
+        GraphIsoResearch.CrownProfiles.{three_same,profile_class_card,regular,connected,short_walks} \
+        GraphIsoResearch.WalkMoments.{column_eq_power,profile_eq_iff,search_correct_of_visible_root} \
         GraphIsoResearch.BlowupCancel.cancel \
         GraphIsoResearch.TwinMatching.trim_decorated \
         GraphIsoResearch.LiftDecisionEquivalence.iff_connected_regular \
