@@ -46,7 +46,12 @@ lake env bash -eu -o pipefail -c '
       BipartiteCrown ShortBipartite BipartitePromiseDecision TriangleFreeCrown TrianglePromiseDecision \
       LiftTriangle TriangleDecisionEquivalence MachineDuplicate MachineBoolAnd MachineBoolCopy \
       MachineFramedEquality MachineOrderGuard SameOrderDecision CrownPromiseMachine \
-      MachineFiniteExceptions SmallPairExceptions TriangleFreeMachine; do
+      MachineFiniteExceptions SmallPairExceptions TriangleFreeMachine \
+      CliqueIncidence CliqueAnchors NearClique CliqueEnumeration ExtremalCliqueIso ExtCliquePresentation \
+      ExteriorEdgeCount CliqueExteriorSearch ExteriorInflation ExteriorUniqueness InflationCancellation \
+      SparseExteriorPadding ExteriorInflationSize PaddedCliqueConditions ExtremalEmbedding ExtremalNumbering \
+      ExtremalEncodingSize ExtremalQuery TreeExterior TreePruning TreeTraversal ExtremalTreeSearch \
+      ExtremalHeader ExtremalHeaderMachine TriangleDispatch TriangleMatrixScan; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -67,6 +72,11 @@ lake env bash -eu -o pipefail -c '
     echo "import TriangleDecisionEquivalence"
     echo "import SameOrderDecision"
     echo "import TriangleFreeMachine"
+    echo "import CliqueAnchors"
+    echo "import ExtremalHeaderMachine"
+    echo "import TriangleDispatch"
+    echo "import TriangleMatrixScan"
+    echo "import ExtremalTreeSearch"
     echo "import DiameterTwoQuery"
     echo "import LiftAntipodes"
     echo "import BlowupCancel"
@@ -146,6 +156,32 @@ lake env bash -eu -o pipefail -c '
         GraphIsoResearch.CrownPromiseMachine.{bipartite,triangle_free_large} \
         GraphIsoResearch.MachineFiniteExceptions.{Singleton.compute,computeFinite,finiteChanges} \
         GraphIsoResearch.SmallPairExceptions.{finite_bad,mem_iff,correct} \
+        GraphIsoResearch.ExtremalHeader.{row_count,adjBits_count,query_order} \
+        GraphIsoResearch.ExtremalHeaderMachine.{run,clock_bound,computeQueryOrder} \
+        GraphIsoResearch.TriangleDispatch.compute \
+        GraphIsoResearch.TriangleMatrixScan.{correct,scan_value,read_bound} \
+        GraphIsoResearch.CliqueIncidence.{extends_iff,signature_eq_iff_true_twins,marked_query_iff} \
+        GraphIsomorphismResearch.CliqueAnchors.{tag_eq_some,injective_signature,signature_preserved,check_iff,extension_unique,recover_eq,padding_rows_repeat} \
+        GraphIsoResearch.NearClique.{internal_subset,unique_external,card_le_degree_of_proper,half_regular_clique_bound,outside_nonneighbor_count,total_attachments,outside_nonneighbor_degree_sum} \
+        GraphIsoResearch.CliqueEnumeration.{count,contains,extremal_count,mem_extremal} \
+        GraphIsoResearch.ExtremalCliqueIso.{adj_iff_attachment,attachment_card_add_degree,extends_of_outside_iso} \
+        GraphIsoResearch.ExtCliquePresentation.{split_clique,split_degree_card,split_degree,split_unique_external,lift_extends,lift} \
+        GraphIsoResearch.ExteriorEdgeCount.{degree_eq,edge_count} \
+        GraphIsoResearch.CliqueExteriorSearch.{queries_are_smaller,transport,correct,sparse,tree_of_connected} \
+        GraphIsoResearch.ExteriorInflation.{copies_card,degree_inside,degree_outside,regular,order,outside_eq,connected_of_compl_connected,short_walks,marked_iso_iff} \
+        GraphIsoResearch.ExteriorUniqueness.{three_missing,only_large} \
+        GraphIsoResearch.InflationCancellation.{inside_clique,inside_neighbor_card,unique_large,map_inside,inflate_iso_iff} \
+        GraphIsoResearch.SparseExteriorPadding.{core_two_neighbors,matching_unique,cancel,iso_iff,sum_edges,matching_edges,cone_edges,triple_edges,excess_eq_core,excess_ge_three,encode_edges,padded_has_neighbor,encode_degree_pos,isolated_matching_edge,encode_iso_iff} \
+        GraphIsoResearch.ExteriorInflationSize.{order_bound,four_cone_order,four_cone_order_bound} \
+        GraphIsoResearch.PaddedCliqueConditions.{paired,complement_connected,degree_lt} \
+        GraphIsoResearch.ExtremalEmbedding.{three,positive,edge_count,bound,connected,walks,exact_order,order_bound,clique_degree,unique,correct} \
+        GraphIsoResearch.ExtremalNumbering.{number_symm_outside,number_symm_copy,numberedOrder_eq_card} \
+        GraphIsoResearch.ExtremalEncodingSize.pair_length_bound \
+        GraphIsoResearch.ExtremalQuery.{correct,order,order_bound,promise,encoded_length,solve} \
+        GraphIsoResearch.TreeExterior.{flatten_injective,code_eq_iff,flatten_length,code_length,flatten_token_lt,code_token_lt} \
+        GraphIsoResearch.TreePruning.{branch_attachment,branch_adj_root_iff,branch_isTree,branch_card_lt,branch_off,componentIso_root,ofGraph_correct,unrooted_iff} \
+        GraphIsoResearch.TreeTraversal.{traverse_agrees,checkFrom_correct,check_correct} \
+        GraphIsoResearch.ExtremalTreeSearch.{connectedCheck_correct,treeCandidates_count,mem_treeCandidates,correct} \
         GraphIsoResearch.TriangleFreeMachine.{compute,decides} \
         GraphIsoResearch.BlowupCancel.cancel \
         GraphIsoResearch.TwinMatching.trim_decorated \
