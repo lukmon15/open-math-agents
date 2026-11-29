@@ -6,9 +6,11 @@ root="$(cd "$src/../.." && pwd)"
 fc="${OMA_FC:-$root/.oma/formal-conjectures}"
 build="$(mktemp -d)"
 trap 'rm -rf "$build"' EXIT
-mkdir "$build/OMAStatements"
+mkdir "$build/OMAStatements" "$build/OMAReductions"
 statement=OMAStatements/S_wpc_graph_isomorphism_in_p
 cp "$root/statements/wpc-graph-isomorphism-in-p.lean" "$build/$statement.lean"
+reduction=OMAReductions/R_wpc_graph_isomorphism_in_p_R1
+cp "$root/reductions/wpc-graph-isomorphism-in-p.R1.lean" "$build/$reduction.lean"
 
 # Generate the project import, just as tools/check.sh does. Its upstream main
 # contains the open conjecture. The axiom checks below detect any dependence on it.
@@ -17,9 +19,11 @@ lake env bash -eu -o pipefail -c '
   src=$1
   build=$2
   statement=$3
+  reduction=$4
   cd "$build"
   export LEAN_PATH="$build:$LEAN_PATH"
   lean -o "$statement.olean" "$statement.lean"
+  lean -DwarningAsError=true -o "$reduction.olean" "$reduction.lean"
   for module in Encoding PermutationSearch ExactDecision Cone Bipartite ConnectedBipartite \
       VertexSignature PairClasses MatchingConstraints SpectralRank SpectralJoin SpectralGadget \
       SpectralEmbedding SpectralNullity SpectralComplement SpectralDoubleEmbedding SpectralObstruction \
@@ -30,11 +34,22 @@ lake env bash -eu -o pipefail -c '
       QuadraticSupport PendantPaths CrossAlignment QuadraticMask QuadraticCrossFace \
       LiftBitLayout LiftFraming LiftHeader LiftPreprocess LiftPromise LiftSize StreamTransferMachine \
       LiftDelimiterMachine LiftUnframeMachine LiftHeaderMachine LiftFramedHeader LiftRowMachine \
-      LiftMarkedRow LiftRowLayout LiftMarkMachine LiftCounterMachine LiftStreaming LiftStreamPair; do
+      LiftMarkedRow LiftRowLayout LiftIndexedEmitMachine LiftMarkMachine LiftCounterMachine LiftStreaming \
+      LiftStreamPair LiftCellMachine LiftCellSchedule LiftScheduleMachine LiftCellWorkspace LiftGraphStart \
+      LiftVertexMachine LiftPlanMachine LiftIndexedPlan LiftInitMachine LiftRowFlush LiftRowPass \
+      LiftSeparator MachinePorts PromiseDiameter LiftReductionAudit; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
   {
+    echo "import LiftReductionAudit"
+    echo "import LiftInitMachine"
+    echo "import LiftIndexedPlan"
+    echo "import LiftScheduleMachine"
+    echo "import LiftCellWorkspace"
+    echo "import LiftGraphStart"
+    echo "import LiftRowPass"
+    echo "import LiftSeparator"
     echo "import LiftStreamPair"
     echo "import LiftMarkMachine"
     echo "import LiftCounterMachine"
@@ -59,6 +74,13 @@ lake env bash -eu -o pipefail -c '
     echo "import SpectralEmbedding"
     echo "import SpectralObstruction"
     for decl in \
+        GraphIsoResearch.LiftReductionAudit.{preprocessing_suffices,promise_equivalence,solver_specification} \
+        GraphIsoResearch.LiftInitMachine.outputs \
+        GraphIsoResearch.LiftIndexedPlan.run \
+        GraphIsoResearch.LiftCellWorkspace.call_row \
+        GraphIsoResearch.LiftGraphStart.run_graph \
+        GraphIsoResearch.LiftRowPass.run_row \
+        GraphIsoResearch.LiftSeparator.{matching_lift_geometry,matching_lift_attains_three} \
         GraphIsoResearch.LiftStreamPair.readPair_correct \
         GraphIsoResearch.LiftMarkMachine.compute \
         GraphIsoResearch.LiftCounterMachine.outputs \
@@ -98,7 +120,7 @@ lake env bash -eu -o pipefail -c '
     done
   } > Audit.lean
   lean Audit.lean | tee axioms.txt
-' bash "$src" "$build" "$statement"
+' bash "$src" "$build" "$statement" "$reduction"
 
 python3 - "$build/axioms.txt" <<'PYTHON'
 import re
