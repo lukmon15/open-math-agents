@@ -69,7 +69,9 @@ lake env bash -eu -o pipefail -c '
       LiftPaddingRows LiftSheetDecoder DoubleLiftRows DoubleLiftCompression \
       TwinFreeLift RobustTwinBlocks BoundedSignPromise RobustTwinFreeFamily \
       LiftRecognition OverlapSheetQuery AntipodalHalfQuery AntipodalHalfOracle AntipodalQuerySize \
-      AntipodalDispatch RobustNonLift RobustNonLiftFamily RobustTwinFreeNonLift AntipodalMatrixScan; do
+      AntipodalDispatch RobustNonLift RobustNonLiftFamily RobustTwinFreeNonLift AntipodalMatrixScan \
+      PartialAntipodes PartialHalfQuery PartialQueryOrder PaletteEncoding PaletteNoOpposites PartialAntipodalQuery \
+      PartialQueryOracle GuardedPartialQuery Defect64 Defect64Queries; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -106,6 +108,8 @@ lake env bash -eu -o pipefail -c '
     echo "import AntipodalMatrixScan"
     echo "import RobustNonLiftFamily"
     echo "import RobustTwinFreeNonLift"
+    echo "import Defect64Queries"
+    echo "import GuardedPartialQuery"
     echo "import CutVertexStructure"
     echo "import TwinClassSearch"
     echo "import TwoEdgeMachine"
@@ -229,6 +233,14 @@ lake env bash -eu -o pipefail -c '
         GraphIsoResearch.AntipodalMatrixScan.{indexed_correct,sequential_correct,indexed_cost,sequential_cost} \
         GraphIsoResearch.RobustNonLiftFamily.{robust,not_signed_lift,deletion_nonvacuous,order_unbounded} \
         GraphIsoResearch.RobustTwinFreeNonLift.{robust,compressed_order,no_opposite_root,not_signed_lift} \
+        GraphIsoResearch.PartialAntipodes.{exceptional_map_iff,residualPairing,residual_order} \
+        GraphIsoResearch.PartialHalfQuery.System.{extend,correct_at_color,slice_order} \
+        GraphIsoResearch.PaletteEncoding.{palette_card,palette_iff} \
+        GraphIsoResearch.PartialAntipodalQuery.{order,correct} \
+        GraphIsoResearch.PartialQueryOracle.{exceptional_queries,word_eq,correct,decidePair_correct_of_no_opposites} \
+        GraphIsoResearch.GuardedPartialQuery.{correct,query_profile} \
+        GraphIsoResearch.Defect64.{defective_iff,exceptional_count,remaining_opposite} \
+        GraphIsoResearch.Defect64Queries.{order,candidates_count,relabeled} \
         GraphIsoResearch.TrueTwinQuotient.row_iso_iff \
         GraphIsoResearch.TwinClassSearch.{correct,separator_trials} \
         GraphIsoResearch.TwoEdgeCut.{canonical_cut,iso_iff_order} \
