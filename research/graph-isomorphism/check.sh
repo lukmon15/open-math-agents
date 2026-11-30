@@ -67,7 +67,9 @@ lake env bash -eu -o pipefail -c '
       LiftSheetConnectivity LiftConnectivity DoubleLiftConnectivity DoubleLiftMachine RobustDecisionEquivalence \
       TwinWeightRanks TwinExpansion TwinRankCompression TwinRankStability TwinCompressedQuery \
       LiftPaddingRows LiftSheetDecoder DoubleLiftRows DoubleLiftCompression \
-      TwinFreeLift RobustTwinBlocks BoundedSignPromise RobustTwinFreeFamily; do
+      TwinFreeLift RobustTwinBlocks BoundedSignPromise RobustTwinFreeFamily \
+      LiftRecognition OverlapSheetQuery AntipodalHalfQuery AntipodalHalfOracle AntipodalQuerySize \
+      AntipodalDispatch RobustNonLift RobustNonLiftFamily RobustTwinFreeNonLift AntipodalMatrixScan; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -98,6 +100,12 @@ lake env bash -eu -o pipefail -c '
     echo "import LiftSheetDecoder"
     echo "import DoubleLiftCompression"
     echo "import RobustTwinFreeFamily"
+    echo "import OverlapSheetQuery"
+    echo "import AntipodalDispatch"
+    echo "import AntipodalQuerySize"
+    echo "import AntipodalMatrixScan"
+    echo "import RobustNonLiftFamily"
+    echo "import RobustTwinFreeNonLift"
     echo "import CutVertexStructure"
     echo "import TwinClassSearch"
     echo "import TwoEdgeMachine"
@@ -212,6 +220,15 @@ lake env bash -eu -o pipefail -c '
         GraphIsoResearch.RobustTwinBlocks.{sign_openDistinct,sign_degree_le,liftClique} \
         GraphIsoResearch.BoundedSignPromise.robust \
         GraphIsoResearch.RobustTwinFreeFamily.{promise,distinct,compressed_order} \
+        GraphIsoResearch.OverlapSheetQuery.{numbered_iso,complete_numbered_iso,complete_sheet_card} \
+        GraphIsoResearch.LiftRecognition.{recoverBalanced,balancedCheck_iff_isLift} \
+        GraphIsoResearch.AntipodalHalfQuery.Pairing.{half_order,extend,correct} \
+        GraphIsoResearch.AntipodalHalfOracle.{word_correct,query_size,correct} \
+        GraphIsoResearch.AntipodalDispatch.{query_rejected,solve_of_nonlifts} \
+        GraphIsoResearch.AntipodalQuerySize.{query_count,total_bits} \
+        GraphIsoResearch.AntipodalMatrixScan.{indexed_correct,sequential_correct,indexed_cost,sequential_cost} \
+        GraphIsoResearch.RobustNonLiftFamily.{robust,not_signed_lift,deletion_nonvacuous,order_unbounded} \
+        GraphIsoResearch.RobustTwinFreeNonLift.{robust,compressed_order,no_opposite_root,not_signed_lift} \
         GraphIsoResearch.TrueTwinQuotient.row_iso_iff \
         GraphIsoResearch.TwinClassSearch.{correct,separator_trials} \
         GraphIsoResearch.TwoEdgeCut.{canonical_cut,iso_iff_order} \
