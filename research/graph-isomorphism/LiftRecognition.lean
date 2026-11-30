@@ -254,7 +254,7 @@ def rankMate (u : Fin n) : Fin n :=
     (orderedMatch (sameRow H u) (oppositeRow H u) h ⟨u,(mem_sameRow H u u).mpr rfl⟩).val
   else u
 
-private theorem paired_rows {u v : Fin n} (opp : Opposite H u v) :
+theorem paired_rows {u v : Fin n} (opp : Opposite H u v) :
     sameRow H v = oppositeRow H u ∧ oppositeRow H v = sameRow H u := by
   have eq {a b : Fin n} (h : Opposite H a b) :
       sameRow H b = oppositeRow H a := by
@@ -267,24 +267,41 @@ private theorem paired_rows {u v : Fin n} (opp : Opposite H u v) :
       exact partners_twins H other h
   exact ⟨eq opp,(eq (opposite_symm H opp)).symm⟩
 
-theorem rankMate_opposite (ok : balancedCheck H = true) (u : Fin n) :
+theorem rankMate_opposite_of_balance (u : Fin n)
+    (balance : (sameRow H u).card = (oppositeRow H u).card) :
     Opposite H u (rankMate H u) := by
   unfold rankMate
-  rw [dif_pos ((balancedCheck_true H).mp ok u)]
+  rw [dif_pos balance]
   exact (mem_oppositeRow H _ _).mp (Subtype.property _)
 
-theorem rankMate_involutive (ok : balancedCheck H = true) :
-    Function.Involutive (rankMate H) := by
-  intro u
+theorem rankMate_opposite (ok : balancedCheck H = true) (u : Fin n) :
+    Opposite H u (rankMate H u) :=
+  rankMate_opposite_of_balance H u ((balancedCheck_true H).mp ok u)
+
+theorem rankMate_balance_of_balance (u : Fin n)
+    (balance : (sameRow H u).card = (oppositeRow H u).card) :
+    (sameRow H (rankMate H u)).card = (oppositeRow H (rankMate H u)).card := by
+  obtain ⟨a,b⟩ := paired_rows H (rankMate_opposite_of_balance H u balance)
+  rw [a,b]
+  exact balance.symm
+
+theorem rankMate_of_imbalance (u : Fin n)
+    (imbalance : (sameRow H u).card ≠ (oppositeRow H u).card) :
+    rankMate H u = u := by
+  rw [rankMate, dif_neg imbalance]
+
+theorem rankMate_twice_of_balance (u : Fin n)
+    (balance : (sameRow H u).card = (oppositeRow H u).card) :
+    rankMate H (rankMate H u) = u := by
   let A := sameRow H u
   let B := oppositeRow H u
-  have sizes : A.card = B.card := (balancedCheck_true H).mp ok u
   let x : {w // w ∈ A} := ⟨u,(mem_sameRow H u u).mpr rfl⟩
-  let y := orderedMatch A B sizes x
+  let y := orderedMatch A B balance x
   have uv : rankMate H u = y.val := by
     unfold rankMate
-    rw [dif_pos ((balancedCheck_true H).mp ok u)]
-  have rows := paired_rows H ((uv ▸ rankMate_opposite H ok u) : Opposite H u y.val)
+    rw [dif_pos balance]
+  have paired : Opposite H u y.val := uv ▸ rankMate_opposite_of_balance H u balance
+  have rows := paired_rows H paired
   have step (A' B' : Finset (Fin n)) (a : A' = B) (b : B' = A)
       (h : A'.card = B'.card) (w : {z // z ∈ A'}) (hw : w.val = y.val) :
       (orderedMatch A' B' h w).val = u := by
@@ -292,11 +309,26 @@ theorem rankMate_involutive (ok : balancedCheck H = true) :
     subst B'
     have eq : w = y := Subtype.ext hw
     subst w
-    exact congrArg Subtype.val (orderedMatch_inverse A B sizes x)
+    exact congrArg Subtype.val (orderedMatch_inverse A B balance x)
+  have yBalance : (sameRow H y.val).card = (oppositeRow H y.val).card := by
+    rw [rows.1, rows.2]
+    exact balance.symm
   rw [uv]
   unfold rankMate
-  rw [dif_pos ((balancedCheck_true H).mp ok y.val)]
+  rw [dif_pos yBalance]
   exact step _ _ rows.1 rows.2 _ _ rfl
+
+/-- Rank matching is an involution even for unbalanced graphs. Exceptional
+vertices are mapped to themselves. -/
+theorem rankMate_global_involutive : Function.Involutive (rankMate H) := by
+  intro u
+  by_cases balance : (sameRow H u).card = (oppositeRow H u).card
+  · exact rankMate_twice_of_balance H u balance
+  · rw [rankMate_of_imbalance H u balance, rankMate_of_imbalance H u balance]
+
+theorem rankMate_involutive (ok : balancedCheck H = true) :
+    Function.Involutive (rankMate H) :=
+  fun u => rankMate_twice_of_balance H u ((balancedCheck_true H).mp ok u)
 
 def balancedNumbering (ok : balancedCheck H = true) :
     Fin (representativesFrom (rankMate H)).card × Bool ≃ Fin n :=
