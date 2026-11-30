@@ -64,7 +64,10 @@ lake env bash -eu -o pipefail -c '
       TriangleCounterProgram TriangleCounterValidity TriangleCounterCompile TriangleCounterSimulation \
       TriangleStructuralRead TriangleCounterBackend TriangleController TriangleClassifierMachine TriangleBranchEquivalence \
       CutVertexStructure SeparatorDefect SeparatorTwins TrueTwinQuotient TwinClassSearch TwoEdgeCut TwoEdgeMachine \
-      LiftSheetConnectivity LiftConnectivity DoubleLiftConnectivity DoubleLiftMachine RobustDecisionEquivalence; do
+      LiftSheetConnectivity LiftConnectivity DoubleLiftConnectivity DoubleLiftMachine RobustDecisionEquivalence \
+      TwinWeightRanks TwinExpansion TwinRankCompression TwinRankStability TwinCompressedQuery \
+      LiftPaddingRows LiftSheetDecoder DoubleLiftRows DoubleLiftCompression \
+      TwinFreeLift RobustTwinBlocks BoundedSignPromise RobustTwinFreeFamily; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -90,6 +93,11 @@ lake env bash -eu -o pipefail -c '
     echo "import TriangleDispatch"
     echo "import TriangleMatrixScan"
     echo "import RobustDecisionEquivalence"
+    echo "import TwinRankStability"
+    echo "import TwinCompressedQuery"
+    echo "import LiftSheetDecoder"
+    echo "import DoubleLiftCompression"
+    echo "import RobustTwinFreeFamily"
     echo "import CutVertexStructure"
     echo "import TwinClassSearch"
     echo "import TwoEdgeMachine"
@@ -192,6 +200,18 @@ lake env bash -eu -o pipefail -c '
         GraphIsoResearch.CutVertexStructure.{no_cut_partition,delete_connected} \
         GraphIsoResearch.SeparatorDefect.{side_sizes,budget,defect_bound} \
         GraphIsoResearch.SeparatorTwins.count \
+        GraphIsoResearch.TwinWeightRanks.{sum_rank_le_sub,rank_eq_iff_of_observed_eq} \
+        GraphIsoResearch.TwinRankCompression.{order_le,correct} \
+        GraphIsoResearch.TwinRankStability.{copies_stable,idempotent} \
+        GraphIsoResearch.TwinCompressedQuery.{order_le,pairWord_eq,decidePair_correct} \
+        GraphIsoResearch.LiftPaddingRows.{row_eq_padding_iff,padding_fiber_card,large_fiber_iff_padding} \
+        GraphIsoResearch.LiftSheetDecoder.{recoverCore,deleteUniversal,queryRecover,query_large_root_exists,query_apexes_exist} \
+        GraphIsoResearch.DoubleLiftRows.{row_count_exact,class_weight} \
+        GraphIsoResearch.DoubleLiftCompression.{spectrum,order} \
+        GraphIsoResearch.TwinFreeLift.{closed_injective,rowClass_weight_one} \
+        GraphIsoResearch.RobustTwinBlocks.{sign_openDistinct,sign_degree_le,liftClique} \
+        GraphIsoResearch.BoundedSignPromise.robust \
+        GraphIsoResearch.RobustTwinFreeFamily.{promise,distinct,compressed_order} \
         GraphIsoResearch.TrueTwinQuotient.row_iso_iff \
         GraphIsoResearch.TwinClassSearch.{correct,separator_trials} \
         GraphIsoResearch.TwoEdgeCut.{canonical_cut,iso_iff_order} \
