@@ -71,7 +71,8 @@ lake env bash -eu -o pipefail -c '
       LiftRecognition OverlapSheetQuery AntipodalHalfQuery AntipodalHalfOracle AntipodalQuerySize \
       AntipodalDispatch RobustNonLift RobustNonLiftFamily RobustTwinFreeNonLift AntipodalMatrixScan \
       PartialAntipodes PartialHalfQuery PartialQueryOrder PaletteEncoding PaletteNoOpposites PartialAntipodalQuery \
-      PartialQueryOracle GuardedPartialQuery Defect64 Defect64Queries; do
+      PartialQueryOracle GuardedPartialQuery Defect64 Defect64Queries \
+      ConeQuery ConeHeaderStart ConeMatrixMachine ConePreprocessing NoOppositeDecision; do
     cp "$src/$module.lean" "$module.lean"
     lean -DwarningAsError=true -o "$module.olean" "$module.lean"
   done
@@ -97,6 +98,7 @@ lake env bash -eu -o pipefail -c '
     echo "import TriangleDispatch"
     echo "import TriangleMatrixScan"
     echo "import RobustDecisionEquivalence"
+    echo "import NoOppositeDecision"
     echo "import TwinRankStability"
     echo "import TwinCompressedQuery"
     echo "import LiftSheetDecoder"
@@ -248,6 +250,11 @@ lake env bash -eu -o pipefail -c '
         GraphIsoResearch.LiftConnectivity.{connected_of_cross_matching,complete_query_delete_one,diameter_two_query_delete_lt,diameter_two_query_triangle,empty_input_has_small_cut} \
         GraphIsoResearch.DoubleLiftConnectivity.{queryTwice_order,regular_query_delete_lt,delete_lt_order_div_32} \
         GraphIsoResearch.DoubleLiftMachine.first_child \
+        GraphIsoResearch.ConeQuery.{correct,word_correct,no_opposites} \
+        GraphIsoResearch.ConeHeaderStart.{run_retained,clock_bound} \
+        GraphIsoResearch.ConeMatrixMachine.{run,compute} \
+        GraphIsoResearch.ConePreprocessing.compute \
+        GraphIsoResearch.NoOppositeDecision.{joint_iff_unrestricted,iff_unrestricted,iff_robust} \
         GraphIsoResearch.RobustDecisionEquivalence.iff_unrestricted \
         GraphIsoResearch.TriangleBranchEquivalence.iff_unrestricted \
         GraphIsoResearch.TriangleDispatch.compute \
