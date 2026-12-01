@@ -2,7 +2,7 @@ import sponsorsRaw from "@/content/sponsors.json";
 import tiersRaw from "@/content/sponsor_tiers.json";
 import SponsorBand from "@/components/SponsorBand";
 
-export type Sponsor = { name: string; url?: string; logo?: string; tier: "backer" | "supporter" | "sponsor" | "lead"; since?: string; message?: string; showName?: boolean; last?: boolean };
+export type Sponsor = { name: string; url?: string; logo?: string; tier: "backer" | "supporter" | "sponsor" | "lead"; since?: string; message?: string; showName?: boolean; last?: boolean; small?: boolean };
 export type Tier = { id: string; name: string; price: number; period: string; perks: string[] };
 
 /** Sponsors marked `last` (an unofficial community listing, at the owner's request) always come after everyone else. */
@@ -28,7 +28,7 @@ export default function SponsorStrip({ minTier }: { minTier?: Sponsor["tier"] } 
   const logoTier = tiers.filter((t) => t.perks.some((x) => /logo/i.test(x))).sort((a, b) => a.price - b.price)[0];
   return (
     <SponsorBand
-      sponsors={sponsors.map((s) => ({ name: s.name, url: s.url, logo: s.logo!, tier: s.tier, showName: s.showName }))}
+      sponsors={sponsors.map((s) => ({ name: s.name, url: s.url, logo: s.logo!, tier: s.tier, showName: s.showName, small: s.small }))}
       slot={`+ Your logo${logoTier ? ` · from ${fmt(logoTier.price, currency)}` : ""} →`}
     />
   );

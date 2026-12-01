@@ -43,8 +43,8 @@ export default function Sponsors() {
             // eslint-disable-next-line @next/next/no-img-element
             const inner = s.logo ? <><img src={s.logo} alt={s.showName ? "" : s.name} />{s.showName ? <span>{s.name}</span> : null}</> : <span>{s.name}</span>;
             return s.url
-              ? <a key={s.name} href={s.url} target="_blank" rel="noreferrer sponsored" title={s.name} className={s.tier}>{inner}</a>
-              : <span key={s.name} title={s.name} className={s.tier}>{inner}</span>;
+              ? <a key={s.name} href={s.url} target="_blank" rel="noreferrer sponsored" title={s.name} className={s.small ? `${s.tier} small` : s.tier}>{inner}</a>
+              : <span key={s.name} title={s.name} className={s.small ? `${s.tier} small` : s.tier}>{inner}</span>;
           })}
         </div>
       )}

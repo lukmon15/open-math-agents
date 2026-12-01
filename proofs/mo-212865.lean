@@ -1,104 +1,23 @@
 import OMAStatements.S_mo_212865
 
+-- Subtract three unit fractions from 5/n, keeping each remainder positive.
+-- The last denominator is the reciprocal of the remaining fraction.
+private def denominators (n : ℕ) : ℕ × ℕ × ℕ × ℕ :=
+  let a := n / 5 + 1
+  let u := 5 * a - n
+  let v := n * a
+  let extra := if n = 61 then 9 else if n = 31 ∨ n = 91 then 1 else 0
+  let b := v / u + 1 + extra
+  let w := u * b - v
+  let z := v * b
+  let c := z / w + 1
+  (a, b, c, z * c / (w * c - z))
+
 theorem OMA.solution : type_of% @OMA.S_mo_212865.main := by
-  intro n h1 h2
-  interval_cases n
-  · exact ⟨1, 1, 3, 6, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨1, 2, 7, 42, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨1, 5, 21, 420, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨2, 3, 7, 42, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨2, 4, 13, 156, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨2, 5, 71, 4970, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨2, 9, 73, 5256, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨2, 19, 343, 117306, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, 7, 43, 1806, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, 9, 100, 9900, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, 13, 157, 24492, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, 20, 781, 609180, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨3, 43, 1807, 3263442, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨4, 13, 157, 24492, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨4, 17, 273, 74256, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨4, 23, 1565, 2447660, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨4, 37, 1333, 1775556, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨4, 77, 5853, 34251756, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨5, 21, 421, 176820, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨5, 27, 946, 893970, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨5, 37, 4071, 16568970, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨5, 58, 6671, 44495570, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨5, 121, 14521, 210844920, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨6, 31, 931, 865830, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨6, 40, 1561, 2435160, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨6, 55, 2971, 8823870, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨6, 85, 7141, 50986740, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨6, 175, 30451, 927232950, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨7, 43, 1807, 3263442, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨7, 55, 3980, 9500260, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨7, 75, 16801, 282256800, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨7, 116, 26797, 718052412, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨7, 239, 56883, 3235618806, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨8, 57, 3193, 10192056, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨8, 73, 5257, 27630792, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨8, 99, 29305, 858753720, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨8, 153, 23257, 540864792, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨8, 313, 97657, 9536791992, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨9, 73, 5257, 27630792, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨9, 93, 11440, 130862160, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨9, 127, 16003, 256080006, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨9, 194, 75079, 5636781162, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨9, 397, 157213, 24715770156, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨10, 91, 8191, 67084290, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨10, 116, 13341, 177968940, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨10, 157, 73791, 5445037890, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨10, 241, 57841, 3345523440, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨10, 491, 240591, 57883788690, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨11, 111, 12211, 149096310, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨11, 141, 26368, 695245056, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨11, 191, 109253, 11936108756, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨11, 292, 170237, 28980465932, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨11, 595, 353431, 124913118330, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨12, 133, 17557, 308230692, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨12, 169, 28393, 806134056, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨12, 229, 52213, 2726145156, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨12, 349, 121453, 14750709756, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨12, 709, 501973, 251976390756, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨13, 157, 24493, 599882556, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨13, 200, 22659, 276439800, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨13, 269, 216815, 47008527410, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨13, 410, 335791, 112755259890, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨13, 833, 693057, 480327312192, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨14, 183, 33307, 1109322942, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨14, 232, 53593, 2872156056, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨14, 313, 293595, 86197730430, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨14, 477, 227053, 51552837756, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨14, 967, 934123, 872584845006, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨15, 211, 44311, 1963420410, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨15, 267, 94786, 8984291010, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨15, 361, 129961, 16889731560, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨15, 548, 600061, 360072603660, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨15, 1111, 1233211, 1520808137310, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨16, 241, 57841, 3345523440, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨16, 305, 92721, 8597091120, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨16, 411, 506353, 256392854256, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨16, 625, 390001, 152100390000, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨16, 1265, 1598961, 2556674680560, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨17, 273, 74257, 5514027792, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨17, 345, 158356, 25076464380, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨17, 465, 648211, 420176852310, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨17, 706, 996167, 992347695722, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨17, 1429, 2040613, 4164099375156, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨18, 307, 93943, 8825193306, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨18, 388, 150157, 22546974492, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨18, 523, 273007, 74532549042, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨18, 793, 628057, 394454967192, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨18, 1603, 2568007, 6594657384042, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨19, 343, 117307, 13760814942, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨19, 434, 107199, 11491518402, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨19, 583, 1019085, 1038533218140, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨19, 884, 1562029, 2439933034812, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨19, 1787, 3191583, 10186198854306, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨20, 381, 144781, 20961393180, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨20, 481, 230881, 53305805280, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨20, 647, 1255181, 1575478087580, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨20, 981, 961381, 924252465780, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨20, 1981, 3922381, 15385068786780, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-  · exact ⟨21, 421, 176821, 31265489220, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
+  have checked : ∀ n : Fin 101, 2 ≤ n.val →
+      let (a, b, c, d) := denominators n.val
+      0 < a ∧ 0 < b ∧ 0 < c ∧ 0 < d ∧
+        (5 : ℚ) / n.val = 1 / a + 1 / b + 1 / c + 1 / d := by decide +kernel
+  intro n lo hi
+  rcases h : denominators n with ⟨a, b, c, d⟩
+  exact ⟨a, b, c, d, by simpa [h] using checked ⟨n, by omega⟩ lo⟩

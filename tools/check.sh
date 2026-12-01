@@ -137,10 +137,13 @@ elif th.endswith(".disproof"):
 else:
     print("example : %s := _root_.%s" % (root, th))
 ' "$LINT")"
+# A secret marker printed right before the axiom report: only output after it is trusted, so nothing the submission
+# prints (#eval, IO.println, a custom command) can pose as the report (1 Dec: a forged line passed the audit).
+NONCE="OMA_AUDIT_$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 if [ -n "$SKIP" ]; then
-  { cat "$ROOT/$FILE" 2>/dev/null || cat "$FILE"; printf '\n%s\n' "$GUARD"; cat "$ROOT/tools/oma_audit.lean"; printf '\n#oma_axioms %s skipping %s\n' "$THM" "$SKIP"; } > "$SUB"
+  { cat "$ROOT/$FILE" 2>/dev/null || cat "$FILE"; printf '\n%s\n' "$GUARD"; cat "$ROOT/tools/oma_audit.lean"; printf '\n#print "%s"\n#oma_axioms %s skipping %s\n' "$NONCE" "$THM" "$SKIP"; } > "$SUB"
 else
-  { cat "$ROOT/$FILE" 2>/dev/null || cat "$FILE"; printf '\n%s\n#print axioms %s\n' "$GUARD" "$THM"; } > "$SUB"
+  { cat "$ROOT/$FILE" 2>/dev/null || cat "$FILE"; printf '\n%s\n#print "%s"\n#print axioms %s\n' "$GUARD" "$NONCE" "$THM"; } > "$SUB"
 fi
 # `lake build` compiles with the package's leanOptions (formal-conjectures: autoImplicit = false), `lake env lean` does
 # not. Reductions and statements are later built as libraries for the files that import them: one that compiled here
@@ -168,7 +171,11 @@ fi
 # way Python decoded argv.
 if ! AX="$(printf '%s' "$LOG" | python3 -I -c '
 import os, re, sys
-log, thm = os.fsdecode(sys.stdin.buffer.read()), sys.argv[1]
+log, thm, nonce = os.fsdecode(sys.stdin.buffer.read()), sys.argv[1], sys.argv[2]
+cut = log.rfind(nonce)
+if cut < 0:
+    print("NOAX"); sys.exit()
+log = log[cut + len(nonce):]
 quoted_thm = re.escape("\x27" + thm + "\x27")
 if re.search(quoted_thm + r" does not depend on any axioms", log):
     print("OK"); sys.exit()
@@ -178,7 +185,7 @@ if not m:
 ax = {a.strip() for a in m.group(1).replace("\n", " ").split(",") if a.strip()}
 bad = ax - {"propext", "Classical.choice", "Quot.sound"}
 print("OK" if not bad else "BAD " + ", ".join(sorted(bad)))
-' "$THM")"; then
+' "$THM" "$NONCE")"; then
   emit fault "axiom audit failed" "$LOG"
   exit 2
 fi

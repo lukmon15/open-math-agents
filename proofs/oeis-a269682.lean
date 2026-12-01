@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a269682
+-- oeis-a269682: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 /-!
 OEIS A269682 (R. H. Hardin, Mar 03 2016): Number of length-7 0..n arrays with no repeated value differing from the previous repeated value by other than plus or minus one modulo n+1.
@@ -347,28 +349,6 @@ lemma g4_3 (n : ℕ) : g n 4 3 = 6 - 4 * (n : ℤ) + 6 * (n : ℤ) ^ 2 + (n : �
 lemma g5_0 (n : ℕ) : g n 5 0 = -10 + 16 * (n : ℤ) - 6 * (n : ℤ) ^ 2 + 8 * (n : ℤ) ^ 3 + (n : ℤ) ^ 5 := by
   rw [g, if_neg (show ¬ (ok 0 = true) by decide), g4_0, g4_1, g4_2, g4_3]
   ring
-lemma g5_1 (n : ℕ) : g n 5 1 = 1 + 7 * (n : ℤ) + (n : ℤ) ^ 2 + 7 * (n : ℤ) ^ 3 + (n : ℤ) ^ 4 + (n : ℤ) ^ 5 := by
-  rw [g, if_pos (show ok 1 = true from rfl), g4_0, g4_1, g4_2, g4_3]
-  ring
-lemma g5_2 (n : ℕ) : g n 5 2 = 1 + 7 * (n : ℤ) + (n : ℤ) ^ 2 + 7 * (n : ℤ) ^ 3 + (n : ℤ) ^ 4 + (n : ℤ) ^ 5 := by
-  rw [g, if_pos (show ok 2 = true from rfl), g4_0, g4_1, g4_2, g4_3]
-  ring
-lemma g5_3 (n : ℕ) : g n 5 3 = -10 + 16 * (n : ℤ) - 6 * (n : ℤ) ^ 2 + 8 * (n : ℤ) ^ 3 + (n : ℤ) ^ 5 := by
-  rw [g, if_neg (show ¬ (ok 3 = true) by decide), g4_0, g4_1, g4_2, g4_3]
-  ring
-lemma g6_0 (n : ℕ) : g n 6 0 = 22 - 28 * (n : ℤ) + 30 * (n : ℤ) ^ 2 - 8 * (n : ℤ) ^ 3 + 10 * (n : ℤ) ^ 4 + (n : ℤ) ^ 6 := by
-  rw [g, if_neg (show ¬ (ok 0 = true) by decide), g5_0, g5_1, g5_2, g5_3]
-  ring
-lemma g6_1 (n : ℕ) : g n 6 1 = 1 - 3 * (n : ℤ) + 17 * (n : ℤ) ^ 2 + (n : ℤ) ^ 3 + 9 * (n : ℤ) ^ 4 + (n : ℤ) ^ 5 + (n : ℤ) ^ 6 := by
-  rw [g, if_pos (show ok 1 = true from rfl), g5_0, g5_1, g5_2, g5_3]
-  ring
-lemma g6_2 (n : ℕ) : g n 6 2 = 1 - 3 * (n : ℤ) + 17 * (n : ℤ) ^ 2 + (n : ℤ) ^ 3 + 9 * (n : ℤ) ^ 4 + (n : ℤ) ^ 5 + (n : ℤ) ^ 6 := by
-  rw [g, if_pos (show ok 2 = true from rfl), g5_0, g5_1, g5_2, g5_3]
-  ring
-lemma g6_3 (n : ℕ) : g n 6 3 = 22 - 28 * (n : ℤ) + 30 * (n : ℤ) ^ 2 - 8 * (n : ℤ) ^ 3 + 10 * (n : ℤ) ^ 4 + (n : ℤ) ^ 6 := by
-  rw [g, if_neg (show ¬ (ok 3 = true) by decide), g5_0, g5_1, g5_2, g5_3]
-  ring
-
 lemma h0 (n : ℕ) : h n 0 = 1 := rfl
 lemma h1 (n : ℕ) : h n 1 = 1 + (n : ℤ) := by
   rw [h, g0_0, h0]

@@ -734,7 +734,7 @@ worker() {
     fi
     # open pull requests (GitHub keeps refs/pull/<n>/merge only while a pull request is open and mergeable), at most
     # every 15 seconds
-    if [ $(( NOW - LAST_REFS )) -ge 15 ]; then
+    if [ $(( NOW - LAST_REFS )) -ge 60 ]; then  # 1 Dec: 15 s made ~70 full ref listings a minute (~180k refs each)
       LAST_REFS=$NOW
       if read_open_refs; then describe; fi
     fi

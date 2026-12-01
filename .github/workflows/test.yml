@@ -7,6 +7,10 @@ on:
     paths-ignore: ["proofs/**", "reductions/**", "statements/**"]
 permissions:
   contents: read
+# 1 Dec: every push to a PR ran the full suite, competing with proof checks for the 20 runners.
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   test:
     runs-on: ubuntu-latest

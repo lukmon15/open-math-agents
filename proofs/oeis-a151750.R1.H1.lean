@@ -15,8 +15,7 @@ theorem digits_iff (p : ℕ) (hp : 2 ≤ p) : ∀ n : ℕ,
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp only [Nat.digits_zero, List.not_mem_nil, false_imp_iff, imp_true_iff, true_iff,
         Nat.zero_mod, mul_zero]
-      intro i _
-      positivity
+      exact fun i _ => by positivity
     · rw [Nat.digits_def' (by omega) hn]
       simp only [List.mem_cons, forall_eq_or_imp]
       rw [ih (n / p) (Nat.div_lt_self hn (by omega))]
@@ -25,22 +24,17 @@ theorem digits_iff (p : ℕ) (hp : 2 ≤ p) : ∀ n : ℕ,
         obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
         rw [pow_succ', Nat.mod_mul]
         rcases Nat.eq_zero_or_pos j with rfl | hj
-        · simp only [pow_zero, Nat.mod_one, mul_zero, add_zero, mul_one]
-          exact h0
-        · have h2 := h1 j hj
-          have h3 : p * (2 * (n / p % p ^ j) + 1) ≤ p * p ^ j := Nat.mul_le_mul_left p h2
-          nlinarith
+        · simpa only [pow_zero, Nat.mod_one, mul_zero, add_zero, mul_one] using h0
+        · nlinarith [Nat.mul_le_mul_left p (h1 j hj)]
       · intro h
         refine ⟨?_, fun j hj => ?_⟩
-        · have h1 := h 1 le_rfl
-          simpa using h1
+        · simpa using h 1 le_rfl
         · have h1 := h (j + 1) (by omega)
           rw [pow_succ', Nat.mod_mul] at h1
           by_contra hc
           push Not at hc
-          have h3 : p * p ^ j ≤ p * (2 * (n / p % p ^ j)) := Nat.mul_le_mul_left p hc
+          have h3 := Nat.mul_le_mul_left p hc
           have h4 : p * (2 * (n / p % p ^ j)) = 2 * (p * (n / p % p ^ j)) := by ring
-          have h5 : 0 ≤ n % p := Nat.zero_le _
           omega
 
 end OMA.A151750
@@ -51,7 +45,6 @@ theorem OMA.solution : OMA.R_oeis_a151750_R1.H1 := by
   have hp2 := hp.two_le
   rw [OMA.A151750.digits_iff p hp2 n, show 2 * n = n + n by ring]
   have hv := padicValNat_choose' (p := p) (n := n) (k := n) (Nat.lt_succ_self (Nat.log p (n + n)))
-  have hne : Nat.choose (n + n) n ≠ 0 := Nat.choose_ne_zero (by omega)
   constructor
   · intro hnd i hi
     by_contra hc
@@ -70,5 +63,5 @@ theorem OMA.solution : OMA.R_oeis_a151750_R1.H1 := by
       intro i hi
       have := h i (Finset.mem_Ico.1 hi).1
       omega
-    have := one_le_padicValNat_of_dvd hne hdvd
+    have := one_le_padicValNat_of_dvd (Nat.choose_ne_zero (by omega)) hdvd
     omega

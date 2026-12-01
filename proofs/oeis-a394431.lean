@@ -39,11 +39,8 @@ private theorem lower_base {b n : ℕ} (hb : 1 < b) (hn : 8 < n) (hl : 2*b ≤ n
   · subst b
     have hq3 : 3 ≤ q := (Nat.le_div_iff_mul_le (by decide)).mpr (by omega)
     omega
-  have hprod : 2*q+b ≤ b*q := by
-    calc
-      2*q+b ≤ 2*q+(b-2)*2 := by omega
-      _ ≤ 2*q+(b-2)*q := Nat.add_le_add_left (Nat.mul_le_mul_left _ hq) _
-      _ = b*q := by rw [← Nat.add_mul, show 2+(b-2)=b by omega]
+  have hb4 : 4 ≤ b := by omega
+  have hprod : 2*q+b ≤ b*q := by nlinarith
   omega
 
 end OMA.S_oeis_a394431

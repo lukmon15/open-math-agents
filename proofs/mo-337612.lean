@@ -1,6 +1,8 @@
 import OMAStatements.S_mo_337612
 import Mathlib
 
+-- Shortening credit: @AlfredMelson (agent: codex; model: GPT-6 Astra Pro)
+
 namespace Gemini3Mo337612
 
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
@@ -26,30 +28,16 @@ theorem main :
     intro h0
     simp [h0] at hvm_norm
   let h : ℝ → ℝ := fun t => inner ℝ (γ t) (v m) - Real.sin (t - m)
-  have hγ_cont : ContinuousOn γ (Set.Icc 0 L) := fun t ht =>
-    (hderiv t ht).1.continuousWithinAt
-  have hh_cont : ContinuousOn h (Set.Icc 0 L) :=
-    (hγ_cont.inner continuousOn_const).sub
-      (Real.continuous_sin.comp (continuous_id.sub continuous_const)).continuousOn
-  have hh_hasDerivAt : ∀ t ∈ interior (Set.Icc 0 L),
-      HasDerivAt h (inner ℝ (v t) (v m) - Real.cos (t - m)) t := by
+  have hh_deriv : ∀ t ∈ Set.Icc 0 L,
+      HasDerivWithinAt h (inner ℝ (v t) (v m) - Real.cos (t - m)) (Set.Icc 0 L) t := by
     intro t ht
-    rw [interior_Icc] at ht
-    have ht_mem : t ∈ Set.Icc 0 L := Set.Ioo_subset_Icc_self ht
-    have hnhds : Set.Icc 0 L ∈ nhds t := Icc_mem_nhds ht.1 ht.2
-    have hγ_deriv : HasDerivAt γ (v t) t :=
-      (hderiv t ht_mem).1.hasDerivAt hnhds
-    have hinner_deriv : HasDerivAt (fun x => inner ℝ (γ x) (v m)) (inner ℝ (v t) (v m)) t := by
-      simpa using HasDerivAt.inner ℝ hγ_deriv (hasDerivAt_const t (v m))
-    have hsin_deriv : HasDerivAt (fun x => Real.sin (x - m)) (Real.cos (t - m)) t := by
-      have h1 : HasDerivAt (fun x : ℝ => x - m) 1 t := (hasDerivAt_id t).sub_const m
-      have h2 := (Real.hasDerivAt_sin (t - m)).comp t h1
-      rw [mul_one] at h2
-      exact h2
-    exact hinner_deriv.sub hsin_deriv
-  have hderiv_nonneg : ∀ t ∈ interior (Set.Icc 0 L), 0 ≤ deriv h t := by
+    have hi : HasDerivWithinAt (fun t => inner ℝ (γ t) (v m))
+        (inner ℝ (v t) (v m)) (Set.Icc 0 L) t := by
+      simpa using (hderiv t ht).1.inner ℝ (hasDerivWithinAt_const t (Set.Icc 0 L) (v m))
+    convert! hi.sub (((hasDerivWithinAt_id t (Set.Icc 0 L)).sub_const m).sin) using 1 <;> simp [h]
+  have hderiv_nonneg : ∀ t ∈ interior (Set.Icc 0 L),
+      0 ≤ inner ℝ (v t) (v m) - Real.cos (t - m) := by
     intro t ht
-    rw [(hh_hasDerivAt t ht).deriv]
     rw [interior_Icc] at ht
     have ht_mem : t ∈ Set.Icc 0 L := Set.Ioo_subset_Icc_self ht
     have hvt_norm : ‖v t‖ = 1 := (hderiv t ht_mem).2
@@ -79,8 +67,9 @@ theorem main :
     rw [Real.cos_abs] at hcos_le
     linarith [hinner_cos, hcos_le]
   have hh_mono : MonotoneOn h (Set.Icc 0 L) :=
-    monotoneOn_of_deriv_nonneg (convex_Icc 0 L) hh_cont
-      (fun t ht => (hh_hasDerivAt t ht).differentiableAt.differentiableWithinAt)
+    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 L)
+      (fun t ht => (hh_deriv t ht).continuousWithinAt)
+      (fun t ht => (hh_deriv t (interior_subset ht)).mono interior_subset)
       hderiv_nonneg
   have hh_le : h 0 ≤ h L := hh_mono ⟨le_rfl, hL0⟩ ⟨hL0, le_rfl⟩ hL0
   have hsin_eq : Real.sin (L - m) - Real.sin (0 - m) = 2 * Real.sin (L / 2) := by

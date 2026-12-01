@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a331944
 
+open PowerSeries
+
 -- Problem: A331944: a(n)/ceiling(6^(n-7)) is the expected number of rolls of a fair 6-sided die in a game where the player starts at 0, advances the position by the outcome of the die's roll until exactly position n is reached. Positions beyond n are avoided by staying at the last visited position, but counting the rolls.
 -- Upstream: formal-conjectures statements/oeis-a331944.lean:0 (declaration OMA.S_oeis_a331944.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -154,87 +156,87 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331944.main := by
     rw [h, E13]
     norm_num
   obtain ⟨B, hB⟩ : ∃ B : PowerSeries ℚ,
-      B = PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else a n) := ⟨_, rfl⟩
+      B = mk (fun n => if n = 0 then (0 : ℚ) else a n) := ⟨_, rfl⟩
   rw [← hB]
-  have cB : ∀ m, PowerSeries.coeff m B = if m = 0 then (0 : ℚ) else a m := by
+  have cB : ∀ m, coeff m B = if m = 0 then (0 : ℚ) else a m := by
     intro m
-    rw [hB, PowerSeries.coeff_mk]
-  have h6 : (PowerSeries.C (6 : ℚ) : PowerSeries ℚ) = 6 := map_ofNat _ 6
-  have h7 : (PowerSeries.C (7 : ℚ) : PowerSeries ℚ) = 7 := map_ofNat _ 7
-  have h35 : (PowerSeries.C (35 : ℚ) : PowerSeries ℚ) = 35 := map_ofNat _ 35
-  have h36 : (PowerSeries.C (36 : ℚ) : PowerSeries ℚ) = 36 := map_ofNat _ 36
-  have h46656 : (PowerSeries.C (46656 : ℚ) : PowerSeries ℚ) = 46656 := map_ofNat _ 46656
-  have h233280 : (PowerSeries.C (233280 : ℚ) : PowerSeries ℚ) = 233280 := map_ofNat _ 233280
-  have h272160 : (PowerSeries.C (272160 : ℚ) : PowerSeries ℚ) = 272160 := map_ofNat _ 272160
-  have h278640 : (PowerSeries.C (278640 : ℚ) : PowerSeries ℚ) = 278640 := map_ofNat _ 278640
-  have h279720 : (PowerSeries.C (279720 : ℚ) : PowerSeries ℚ) = 279720 := map_ofNat _ 279720
-  have h279900 : (PowerSeries.C (279900 : ℚ) : PowerSeries ℚ) = 279900 := map_ofNat _ 279900
-  have h279930 : (PowerSeries.C (279930 : ℚ) : PowerSeries ℚ) = 279930 := map_ofNat _ 279930
-  have e : B * ((1 - 6 * PowerSeries.X) ^ 2 *
-      (1 + 5 * PowerSeries.X + 24 * PowerSeries.X ^ 2 + 108 * PowerSeries.X ^ 3 +
-        432 * PowerSeries.X ^ 4 + 1296 * PowerSeries.X ^ 5)) =
-      B - PowerSeries.C (7 : ℚ) * (B * PowerSeries.X ^ 1) +
-        PowerSeries.C (46656 : ℚ) * (B * PowerSeries.X ^ 7) := by
+    rw [hB, coeff_mk]
+  have h6 : (C (6 : ℚ) : PowerSeries ℚ) = 6 := map_ofNat _ 6
+  have h7 : (C (7 : ℚ) : PowerSeries ℚ) = 7 := map_ofNat _ 7
+  have h35 : (C (35 : ℚ) : PowerSeries ℚ) = 35 := map_ofNat _ 35
+  have h36 : (C (36 : ℚ) : PowerSeries ℚ) = 36 := map_ofNat _ 36
+  have h46656 : (C (46656 : ℚ) : PowerSeries ℚ) = 46656 := map_ofNat _ 46656
+  have h233280 : (C (233280 : ℚ) : PowerSeries ℚ) = 233280 := map_ofNat _ 233280
+  have h272160 : (C (272160 : ℚ) : PowerSeries ℚ) = 272160 := map_ofNat _ 272160
+  have h278640 : (C (278640 : ℚ) : PowerSeries ℚ) = 278640 := map_ofNat _ 278640
+  have h279720 : (C (279720 : ℚ) : PowerSeries ℚ) = 279720 := map_ofNat _ 279720
+  have h279900 : (C (279900 : ℚ) : PowerSeries ℚ) = 279900 := map_ofNat _ 279900
+  have h279930 : (C (279930 : ℚ) : PowerSeries ℚ) = 279930 := map_ofNat _ 279930
+  have e : B * ((1 - 6 * X) ^ 2 *
+      (1 + 5 * X + 24 * X ^ 2 + 108 * X ^ 3 +
+        432 * X ^ 4 + 1296 * X ^ 5)) =
+      B - C (7 : ℚ) * (B * X ^ 1) +
+        C (46656 : ℚ) * (B * X ^ 7) := by
     rw [h7, h46656]
     ring
-  have e2 : (PowerSeries.X * (6 - 36 * PowerSeries.X - 36 * PowerSeries.X ^ 2 -
-      36 * PowerSeries.X ^ 3 - 36 * PowerSeries.X ^ 4 - 36 * PowerSeries.X ^ 5 -
-      35 * PowerSeries.X ^ 6 + 279930 * PowerSeries.X ^ 7 + 279900 * PowerSeries.X ^ 8 +
-      279720 * PowerSeries.X ^ 9 + 278640 * PowerSeries.X ^ 10 + 272160 * PowerSeries.X ^ 11 +
-      233280 * PowerSeries.X ^ 12) : PowerSeries ℚ) =
-      PowerSeries.C (6 : ℚ) * PowerSeries.X ^ 1 - PowerSeries.C (36 : ℚ) * PowerSeries.X ^ 2 -
-        PowerSeries.C (36 : ℚ) * PowerSeries.X ^ 3 - PowerSeries.C (36 : ℚ) * PowerSeries.X ^ 4 -
-        PowerSeries.C (36 : ℚ) * PowerSeries.X ^ 5 - PowerSeries.C (36 : ℚ) * PowerSeries.X ^ 6 -
-        PowerSeries.C (35 : ℚ) * PowerSeries.X ^ 7 +
-        PowerSeries.C (279930 : ℚ) * PowerSeries.X ^ 8 +
-        PowerSeries.C (279900 : ℚ) * PowerSeries.X ^ 9 +
-        PowerSeries.C (279720 : ℚ) * PowerSeries.X ^ 10 +
-        PowerSeries.C (278640 : ℚ) * PowerSeries.X ^ 11 +
-        PowerSeries.C (272160 : ℚ) * PowerSeries.X ^ 12 +
-        PowerSeries.C (233280 : ℚ) * PowerSeries.X ^ 13 := by
+  have e2 : (X * (6 - 36 * X - 36 * X ^ 2 -
+      36 * X ^ 3 - 36 * X ^ 4 - 36 * X ^ 5 -
+      35 * X ^ 6 + 279930 * X ^ 7 + 279900 * X ^ 8 +
+      279720 * X ^ 9 + 278640 * X ^ 10 + 272160 * X ^ 11 +
+      233280 * X ^ 12) : PowerSeries ℚ) =
+      C (6 : ℚ) * X ^ 1 - C (36 : ℚ) * X ^ 2 -
+        C (36 : ℚ) * X ^ 3 - C (36 : ℚ) * X ^ 4 -
+        C (36 : ℚ) * X ^ 5 - C (36 : ℚ) * X ^ 6 -
+        C (35 : ℚ) * X ^ 7 +
+        C (279930 : ℚ) * X ^ 8 +
+        C (279900 : ℚ) * X ^ 9 +
+        C (279720 : ℚ) * X ^ 10 +
+        C (278640 : ℚ) * X ^ 11 +
+        C (272160 : ℚ) * X ^ 12 +
+        C (233280 : ℚ) * X ^ 13 := by
     rw [h6, h36, h35, h279930, h279900, h279720, h278640, h272160, h233280]
     ring
   refine e.trans (Eq.trans ?_ e2.symm)
   ext m
-  simp only [map_add, map_sub, PowerSeries.coeff_C_mul]
+  simp only [map_add, map_sub, coeff_C_mul]
   rcases Nat.lt_or_ge m 14 with hm | hm
-  · interval_cases m <;> simp only [PowerSeries.coeff_mul_X_pow', cB, PowerSeries.coeff_X_pow] <;>
+  · interval_cases m <;> simp only [coeff_mul_X_pow', cB, coeff_X_pow] <;>
       norm_num [q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13]
   · obtain ⟨k, rfl⟩ : ∃ k, m = k + 14 := ⟨m - 14, by omega⟩
-    have t0 : PowerSeries.coeff (k + 14) B = a (k + 14) := by
+    have t0 : coeff (k + 14) B = a (k + 14) := by
       rw [cB, if_neg (show ¬(k + 14 = 0) by omega)]
-    have t1 : PowerSeries.coeff (k + 14) (B * PowerSeries.X ^ 1) = a (k + 13) := by
-      rw [show k + 14 = k + 13 + 1 by omega, PowerSeries.coeff_mul_X_pow, cB,
+    have t1 : coeff (k + 14) (B * X ^ 1) = a (k + 13) := by
+      rw [show k + 14 = k + 13 + 1 by omega, coeff_mul_X_pow, cB,
         if_neg (show ¬(k + 13 = 0) by omega)]
-    have t7 : PowerSeries.coeff (k + 14) (B * PowerSeries.X ^ 7) = a (k + 7) := by
-      rw [show k + 14 = k + 7 + 7 by omega, PowerSeries.coeff_mul_X_pow, cB,
+    have t7 : coeff (k + 14) (B * X ^ 7) = a (k + 7) := by
+      rw [show k + 14 = k + 7 + 7 by omega, coeff_mul_X_pow, cB,
         if_neg (show ¬(k + 7 = 0) by omega)]
-    have u1 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 1 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 1) by omega)]
-    have u2 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 2 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 2) by omega)]
-    have u3 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 3 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 3) by omega)]
-    have u4 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 4 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 4) by omega)]
-    have u5 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 5 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 5) by omega)]
-    have u6 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 6 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 6) by omega)]
-    have u7 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 7 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 7) by omega)]
-    have u8 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 8 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 8) by omega)]
-    have u9 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 9 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 9) by omega)]
-    have u10 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 10 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 10) by omega)]
-    have u11 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 11 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 11) by omega)]
-    have u12 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 12 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 12) by omega)]
-    have u13 : PowerSeries.coeff (k + 14) (PowerSeries.X ^ 13 : PowerSeries ℚ) = 0 := by
-      rw [PowerSeries.coeff_X_pow, if_neg (show ¬(k + 14 = 13) by omega)]
+    have u1 : coeff (k + 14) (X ^ 1 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 1) by omega)]
+    have u2 : coeff (k + 14) (X ^ 2 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 2) by omega)]
+    have u3 : coeff (k + 14) (X ^ 3 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 3) by omega)]
+    have u4 : coeff (k + 14) (X ^ 4 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 4) by omega)]
+    have u5 : coeff (k + 14) (X ^ 5 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 5) by omega)]
+    have u6 : coeff (k + 14) (X ^ 6 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 6) by omega)]
+    have u7 : coeff (k + 14) (X ^ 7 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 7) by omega)]
+    have u8 : coeff (k + 14) (X ^ 8 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 8) by omega)]
+    have u9 : coeff (k + 14) (X ^ 9 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 9) by omega)]
+    have u10 : coeff (k + 14) (X ^ 10 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 10) by omega)]
+    have u11 : coeff (k + 14) (X ^ 11 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 11) by omega)]
+    have u12 : coeff (k + 14) (X ^ 12 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 12) by omega)]
+    have u13 : coeff (k + 14) (X ^ 13 : PowerSeries ℚ) = 0 := by
+      rw [coeff_X_pow, if_neg (show ¬(k + 14 = 13) by omega)]
     have hq : a (k + 14) = 7 * a (k + 13) - 46656 * a (k + 7) := by
       have h := hrec (k + 14) (by omega)
       rw [show k + 14 - 1 = k + 13 by omega, show k + 14 - 7 = k + 7 by omega] at h

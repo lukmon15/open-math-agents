@@ -41451,6 +41451,62 @@
   "mo-335960": {
    "date": "2026-12-01",
    "reason": "Mis-stated (patrol): Only a finite identity for the truncated continued fraction (routine induction); the Ramanujan Machine conjecture about the limit is not stated."
+  },
+  "mo-208743": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the case n = 1, where the product is empty: the half-Gaussian integral sqrt(pi)/2, already in Mathlib."
+  },
+  "mo-175738": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the single example k1 = 2, k2 = 1 (automorphisms of Z/4 x Z/2), a finite check."
+  },
+  "mo-34968": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the two-point case, a one-line inequality, not the N-point packing problem."
+  },
+  "mo-413403": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the exponential kernel exp(az), where the claim is immediate; the statement itself says it does not address general entire kernels."
+  },
+  "mo-266008": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): A trivial termwise bound for finite products; the statement itself says it does not determine the optimum asked for."
+  },
+  "mo-67270": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): One explicit 8x8 example; the statement itself says the question's transposed-block variant is not addressed."
+  },
+  "mo-321210": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the standard fact (AB).charpoly = (BA).charpoly (Matrix.charpoly_mul_comm in Mathlib), described as merely relevant to the question."
+  },
+  "mo-412023": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only abelian groups, where derived subgroups are trivial (a one-liner), not the decision question asked."
+  },
+  "mo-431967": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only nonnegative f on [0,1], where the bound is immediate from exp(exp(xt)) >= e; the statement makes no claim about signed f."
+  },
+  "arxiv-2109.07985": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the paper's worked Example 1.3 (a finite computation with the 2x2 deformed Cartan matrix of type C2), not its conjecture."
+  },
+  "mo-108465": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): The fundamental theorem of Galois theory itself (IsGalois.fixedField_fixingSubgroup and IsGalois.fixingSubgroup_fixedField in Mathlib); the question asks for elementary proofs, which is not encoded."
+  },
+  "mo-169218": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only the two values |S(3)| = 3 and |S(4)| = 14 that the source itself gives as its setup (a finite enumeration), not the question."
+  },
+  "mo-90824": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Only Phi(4) = 1/2, a case the source itself calls not hard, not the general Phi(n)."
+  },
+  "oeis-a002126": {
+   "date": "2026-12-01",
+   "reason": "Mis-stated (patrol): Trivial uniqueness: a is defined by an explicit finite count, so existence and uniqueness hold by definition; nothing about the entry is stated."
   }
  },
  "known": {
@@ -78336,6 +78392,26 @@
    "date": "2026-12-01",
    "evidence": [],
    "reason": "Known (patrol): Answered in a 2023 comment accepted by the asker (sigma X is connected, so not Q x X)."
+  },
+  "mo-313986": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Answered on the page (answer 314010): SL(2,3) is a counterexample (m.c.d = {1,3}, derived length 3)."
+  },
+  "arxiv-2402.15311": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Lemma 3.2 of the paper (a discrete comparison principle), proved there; the statement says it is not an open question."
+  },
+  "arxiv-2006.08012": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Lemma 2.2 of the paper (support bound for vertices of the multimarginal transportation polytope), proved there; the statement says it is not an open question."
+  },
+  "mo-238809": {
+   "date": "2026-12-01",
+   "evidence": [],
+   "reason": "Known (patrol): Answered on the page: G. Edgar gives a counterexample built in a field of Hahn series."
   }
  },
  "reviewed": "2026-11-28"

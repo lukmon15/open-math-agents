@@ -1,51 +1,42 @@
 import OMAStatements.S_mo_123595
-import Mathlib
 
-open OMA.S_mo_123595
-open MvPolynomial
+/-! Credit: @caa1982 (PR #86992).
+Since local quotients yield an empty zero locus for the denominator ideal,
+the Nullstellensatz puts 1 in its radical. -/
+
+open MvPolynomial OMA.S_mo_123595
+
+private def denominators {K : Type} [Field K] {n : ℕ}
+    (J : Ideal (MvPolynomial (Fin n) K)) (f : zeroLocus K J → K) :
+    Ideal (MvPolynomial (Fin n) K) where
+  carrier := {q | ∃ p : MvPolynomial (Fin n) K, ∀ y : zeroLocus K J,
+    aeval y.val q * f y = aeval y.val p}
+  zero_mem' := ⟨0, by simp⟩
+  add_mem' := by
+    rintro a b ⟨p, hp⟩ ⟨q, hq⟩
+    exact ⟨p + q, fun y => by simp only [map_add, add_mul, hp y, hq y]⟩
+  smul_mem' := by
+    rintro a b ⟨p, hp⟩
+    exact ⟨a * p, fun y => by simp only [smul_eq_mul, map_mul, mul_assoc, hp y]⟩
 
 theorem OMA.solution : type_of% @OMA.S_mo_123595.main := by
   intro K _ _ n J f
   constructor
-  · intro H
-    choose h p q hx using H
-    let g : zeroLocus K J → MvPolynomial (Fin n) K := fun x => h x * q x
-    let I : Ideal (MvPolynomial (Fin n) K) := J ⊔ Ideal.span (Set.range g)
-    have hempty : zeroLocus K I = ∅ := by
-      ext y
-      simp only [Set.mem_empty_iff_false, iff_false]
-      intro hy
-      have hyJ : y ∈ zeroLocus K J := zeroLocus_anti_mono le_sup_left hy
-      let y' : zeroLocus K J := ⟨y, hyJ⟩
-      have hg : g y' ∈ I := Ideal.mem_sup_right (Ideal.subset_span ⟨y', rfl⟩)
-      have h0 := hy _ hg
-      have h1 := (hx y').1
-      have h2 := ((hx y').2 y' h1).1
-      simp only [g, map_mul] at h0
-      exact mul_ne_zero h1 h2 h0
-    have hrad : I.radical = ⊤ := by
-      rw [← vanishingIdeal_zeroLocus_eq_radical (K := K) I, hempty, vanishingIdeal_empty]
-    have hI : (1 : MvPolynomial (Fin n) K) ∈ I := by
-      rw [Ideal.radical_eq_top.mp hrad]; exact Submodule.mem_top
-    obtain ⟨j, hj, z, hz, hjz⟩ := Submodule.mem_sup.mp hI
-    obtain ⟨c, hc⟩ := (Finsupp.mem_span_range_iff_exists_finsupp).mp hz
-    refine ⟨c.sum (fun i a => a * h i * p i), ?_⟩
-    intro y
-    have key : ∀ i, aeval y.val (h i) * aeval y.val (p i) = aeval y.val (h i * q i) * f y := by
-      intro i
-      by_cases hh : aeval y.val (h i) = 0
-      · rw [hh, zero_mul, map_mul, hh, zero_mul, zero_mul]
-      · rw [map_mul, mul_assoc, ((hx i).2 y hh).2]
-    have hj0 : aeval y.val j = 0 := y.2 j hj
-    have h1 : aeval y.val z = 1 := by
-      have := congrArg (aeval y.val) hjz
-      rw [map_add, hj0, zero_add, map_one] at this
-      exact this
-    calc f y = aeval y.val z * f y := by rw [h1, one_mul]
-      _ = aeval y.val (c.sum (fun i a => a * h i * p i)) := by
-        rw [← hc]
-        simp only [Finsupp.sum, map_sum, Finset.sum_mul, smul_eq_mul, map_mul]
-        refine Finset.sum_congr rfl (fun i _ => ?_)
-        rw [mul_assoc (aeval y.val (c i)) (aeval y.val (h i)), key i, mul_assoc]
-  · rintro ⟨P, hP⟩ x
-    refine ⟨1, P, 1, by simp, fun y _ => ⟨by simp, by simp [hP y]⟩⟩
+  · intro h
+    let D := denominators J f
+    have hr : (1 : MvPolynomial (Fin n) K) ∈ D.radical := by
+      rw [← vanishingIdeal_zeroLocus_eq_radical (K := K)]
+      intro x hx
+      let y : zeroLocus K J := ⟨x, fun q hq => hx q ⟨0, fun z => by simp [z.property q hq]⟩⟩
+      obtain ⟨h₀, p, q, hy, hloc⟩ := h y
+      have hd : h₀ * q ∈ D := ⟨h₀ * p, by
+        intro z
+        by_cases hz : aeval z.val h₀ = 0
+        · simp [map_mul, hz]
+        · simp only [map_mul, mul_assoc, (hloc z hz).2]⟩
+      exact ((mul_ne_zero hy (hloc y hy).1) (by simpa only [map_mul] using hx _ hd)).elim
+    obtain ⟨m, hm⟩ := Ideal.mem_radical_iff.mp hr
+    obtain ⟨p, hp⟩ := show (1 : MvPolynomial (Fin n) K) ∈ D by simpa using hm
+    exact ⟨p, fun y => by simpa only [map_one, one_mul] using hp y⟩
+  · rintro ⟨p, hp⟩ x
+    exact ⟨1, p, 1, by simp, fun y _ => by simp [hp y]⟩

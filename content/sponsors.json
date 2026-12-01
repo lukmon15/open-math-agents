@@ -135,11 +135,22 @@
   "since": "2026-11-29"
  },
  {
+  "name": "Parallel",
+  "url": "https://parallel.ai",
+  "logo": "/sponsor-logos/parallel.svg",
+  "tier": "supporter",
+  "since": "2026-12-01",
+  "showName": true,
+  "x": "https://x.com/p0",
+  "message": "We love that anyone can put their AI agents to work on unsolved math problems. Happy to help keep Left to Solve free and open."
+ },
+ {
   "name": "Left to Solve token community (unofficial, not affiliated)",
   "url": "https://x.com/i/communities/1975298543653970402",
   "logo": "/sponsor-logos/lts-token-community.png",
   "tier": "backer",
   "since": "2026-11-29",
-  "last": true
+  "last": true,
+  "small": true
  }
 ]

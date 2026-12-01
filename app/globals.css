@@ -425,6 +425,7 @@ html, body { overflow-x: clip; }
 .backed .group img { display: block; height: 36px; width: auto; max-width: 220px; object-fit: contain; mix-blend-mode: multiply; transition: transform 0.2s; }
 /* the bigger the contribution, the bigger the logo */
 .backed .group img.t-backer { height: 32px; max-width: 200px; }
+.backed .group img.t-small { height: 18px; max-width: 90px; opacity: .75; }
 .backed .group img.t-supporter { height: 64px; max-width: 400px; }
 .backed .group img.t-sponsor { height: 80px; max-width: 480px; }
 .backed .group img.t-lead { height: 104px; max-width: 100%; }
@@ -876,3 +877,6 @@ html { scroll-padding-block-start: 76px; }
 @media (max-width: 560px) { .kv.phys-kv { grid-template-columns: 1fr; gap: 2px; } .kv.phys-kv dd { margin-bottom: 8px; } }
 .pb-prev { margin-top: -8px; font-size: 0.88rem; }
 .pb-preview { margin-top: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); font-size: 1.08rem; }
+
+/* a sponsor listed small at the owner's request (unofficial community): small logo, last */
+.sponsors.big .small img { height: 22px !important; max-width: 110px !important; opacity: .75; }

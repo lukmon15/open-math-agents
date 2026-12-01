@@ -1,12 +1,18 @@
 import OMAStatements.S_oeis_a001177
 
--- Port of the proof of the identical statement oeis-a232656 (proofs/oeis-a232656.lean, merged in
--- PR #33793, by @agchua); only the statement namespace changed.
--- Statement: Kleinwaks' conjecture a(n) = Sum_{d | n} phi(d) * entryPoint(d) (OMA.S_oeis_a001177.main).
--- Proof idea: The Fibonacci step (u, v) |-> (v, u + v) is a bijection on (ZMod n)^2.
--- Every pair whose orbit hits 0 is uniquely of the form step^k (0, c) with c in ZMod n
--- and 0 <= k < entryPoint (n / gcd(n, c.val)). Grouping c by d = n / gcd(n, c.val)
--- gives Sum_{d | n} phi(d) * entryPoint(d).
+-- Problem: OEIS A001177, the Fibonacci entry-point divisor-sum identity.
+-- Statement: statements/oeis-a001177.lean (declaration OMA.S_oeis_a001177.main)
+-- Original proof of the identical A232656 statement by @agchua (PR #33793),
+-- ported to A001177 by @SulkBash (PR #53275).
+-- Shortening credit: @AlfredMelson
+-- Agent: codex
+-- Model: GPT-6 Astra Pro (exact serving identifier not exposed)
+--
+-- Retains the incumbent orbit-counting bijection. The Fibonacci step is invertible
+-- on (ZMod n)^2, so finite injectivity supplies periodic points directly and
+-- inverse iterates cancel by Function.LeftInverse.iterate. Cancelling the common
+-- gcd in the divisibility condition uses Nat.div_dvd_iff_dvd_mul and
+-- Nat.dvd_gcd_mul_iff_dvd_mul, avoiding a separate coprime factorization.
 
 open OMA.S_oeis_a001177 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a001177.main := by
@@ -31,20 +37,11 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a001177.main := by
         rw [Nat.fib_add_two]
         push_cast
         rfl
-    obtain ⟨i, j, hij, heq⟩ := Finite.exists_ne_map_eq_of_infinite (fun k : ℕ => T^[k] (0, 1))
-    have hpos_period : ∀ a b : ℕ, a < b → T^[a] (0, 1) = T^[b] (0, 1) →
-        ∃ k : ℕ, 1 ≤ k ∧ d ∣ Nat.fib k := by
-      intro a b hab h
-      rw [show b = a + (b - a) by omega, Function.iterate_add_apply] at h
-      have h0 : (0, 1) = T^[b - a] (0, 1) := (hT_inj.iterate a) h
-      have h1 : (0 : ZMod d) = (Nat.fib (b - a) : ZMod d) := by
-        have := congrArg Prod.fst h0
-        rw [hT_iter (b - a)] at this
-        exact this
-      exact ⟨b - a, by omega, (ZMod.natCast_eq_zero_iff (Nat.fib (b - a)) d).mp h1.symm⟩
-    rcases lt_or_gt_of_ne hij with hlt | hgt
-    · exact hpos_period i j hlt heq
-    · exact hpos_period j i hgt heq.symm
+    obtain ⟨k, hk, hper⟩ := hT_inj.mem_periodicPts (0, 1)
+    refine ⟨k, hk, ?_⟩
+    have h := congrArg Prod.fst hper.eq
+    rw [hT_iter] at h
+    exact (ZMod.natCast_eq_zero_iff _ _).mp h
   have entryPoint_spec : ∀ d : ℕ, 1 ≤ d → 1 ≤ entryPoint d ∧ d ∣ Nat.fib (entryPoint d) := by
     intro d hd
     classical
@@ -76,20 +73,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a001177.main := by
     congr 1
     ring
   have hstep_inj : Function.Injective step := hLeft.injective
-  have hstep_inv : ∀ k p, step^[k] (invStep^[k] p) = p := by
-    intro k
-    induction k with
-    | zero => intro p; rfl
-    | succ k ih =>
-      intro p
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply, ih, hRight]
-  have hinv_step : ∀ k p, invStep^[k] (step^[k] p) = p := by
-    intro k
-    induction k with
-    | zero => intro p; rfl
-    | succ k ih =>
-      intro p
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply, ih, hLeft]
+  have hstep_inv : ∀ k p, step^[k] (invStep^[k] p) = p := fun k p => hRight.iterate k p
+  have hinv_step : ∀ k p, invStep^[k] (step^[k] p) = p := fun k p => hLeft.iterate k p
   have hstep_fibLike : ∀ x y k : ℕ,
       step^[k] ((x : ZMod n), (y : ZMod n)) = ((fibLike x y k : ZMod n), (fibLike x y (k + 1) : ZMod n)) := by
     intro x y k
@@ -111,22 +96,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a001177.main := by
       push_cast
       congr 1
       ring
-  have hperiodic : ∀ p : ZMod n × ZMod n, ∃ L : ℕ, 1 ≤ L ∧ step^[L] p = p := by
-    intro p
-    obtain ⟨i, j, hij, heq⟩ := Finite.exists_ne_map_eq_of_infinite (fun k : ℕ => step^[k] p)
-    have haux : ∀ a b : ℕ, a < b → step^[a] p = step^[b] p → ∃ L : ℕ, 1 ≤ L ∧ step^[L] p = p := by
-      intro a b hab h
-      rw [show b = a + (b - a) by omega, Function.iterate_add_apply] at h
-      exact ⟨b - a, by omega, ((hstep_inj.iterate a) h).symm⟩
-    rcases lt_or_gt_of_ne hij with hlt | hgt
-    · exact haux i j hlt heq
-    · exact haux j i hgt heq.symm
-  have hperiod_mul : ∀ (p : ZMod n × ZMod n) (L : ℕ), step^[L] p = p → ∀ q : ℕ, step^[q * L] p = p := by
-    intro p L hL q
-    induction q with
-    | zero => simp
-    | succ q ih =>
-      rw [Nat.succ_mul, Nat.add_comm, Function.iterate_add_apply, ih, hL]
   let dFun : ZMod n → ℕ := fun c => n / Nat.gcd n c.val
   have hdFun_pos : ∀ c : ZMod n, 1 ≤ dFun c := by
     intro c
@@ -140,21 +109,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a001177.main := by
     have hcast : c * (Nat.fib k : ZMod n) = ((c.val * Nat.fib k : ℕ) : ZMod n) := by
       rw [Nat.cast_mul, ZMod.natCast_zmod_val]
     rw [hcast, ZMod.natCast_eq_zero_iff]
-    have key : ∀ N V F : ℕ, 0 < N → (N ∣ V * F ↔ N / Nat.gcd N V ∣ F) := by
-      intro N V F hN
-      have hg_pos : 0 < Nat.gcd N V := Nat.gcd_pos_of_pos_left V hN
-      have hn_eq : N = Nat.gcd N V * (N / Nat.gcd N V) :=
-        (Nat.mul_div_cancel' (Nat.gcd_dvd_left N V)).symm
-      have hv_eq : V = Nat.gcd N V * (V / Nat.gcd N V) :=
-        (Nat.mul_div_cancel' (Nat.gcd_dvd_right N V)).symm
-      have hcop : Nat.Coprime (N / Nat.gcd N V) (V / Nat.gcd N V) :=
-        Nat.coprime_div_gcd_div_gcd hg_pos
-      obtain ⟨G, A, B, hG0, hNA, hVB, hAB, hA⟩ : ∃ G A B : ℕ, 0 < G ∧ N = G * A ∧ V = G * B ∧
-          Nat.Coprime A B ∧ N / Nat.gcd N V = A :=
-        ⟨Nat.gcd N V, N / Nat.gcd N V, V / Nat.gcd N V, hg_pos, hn_eq, hv_eq, hcop, rfl⟩
-      rw [hA, hNA, hVB, mul_assoc, mul_dvd_mul_iff_left (by omega : G ≠ 0)]
-      exact ⟨fun h => hAB.dvd_of_dvd_mul_left h, fun h => dvd_mul_of_dvd_right h B⟩
-    exact key n c.val (Nat.fib k) (by omega)
+    dsimp [dFun]
+    rw [Nat.div_dvd_iff_dvd_mul (Nat.gcd_dvd_left n c.val)
+      (Nat.gcd_pos_of_pos_left _ (by omega)), Nat.dvd_gcd_mul_iff_dvd_mul]
   classical
   let S : Finset (ℕ × ℕ) :=
     (Finset.range n ×ˢ Finset.range n).filter (fun p => ∃ k : ℕ, n ∣ fibLike p.1 p.2 k)
@@ -212,13 +169,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a001177.main := by
         dsimp [q]
         rw [hstep_fibLike]
         exact (ZMod.natCast_eq_zero_iff (fibLike x y m) n).mpr hm
-      obtain ⟨L, hL1, hLp⟩ := hperiodic q
+      obtain ⟨L, hL1, hLp⟩ := hstep_inj.mem_periodicPts q
       have hex_inv : ∃ j : ℕ, (invStep^[j] q).1 = 0 := by
         refine ⟨(m + 1) * L - m, ?_⟩
         have hml : m ≤ (m + 1) * L := by nlinarith
         have hstep_eq : step^[(m + 1) * L - m] (step^[m] q) = q := by
           rw [← Function.iterate_add_apply, show (m + 1) * L - m + m = (m + 1) * L by omega]
-          exact hperiod_mul q L hLp (m + 1)
+          exact (hLp.const_mul (m + 1)).eq
         have hinv_eq : invStep^[(m + 1) * L - m] q = step^[m] q :=
           (congrArg (invStep^[(m + 1) * L - m]) hstep_eq).symm.trans (hinv_step _ _)
         rw [hinv_eq]

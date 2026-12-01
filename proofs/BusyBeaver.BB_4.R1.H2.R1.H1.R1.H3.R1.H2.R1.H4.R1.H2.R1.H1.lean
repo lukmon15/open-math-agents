@@ -1,4 +1,6 @@
 import OMAReductions.R_BusyBeaver_BB_4_R1_H2_R1_H1_R1_H3_R1_H2_R1_H4_R1_H2_R1
+-- BusyBeaver.BB_4.R1.H2.R1.H1.R1.H3.R1.H2.R1.H4.R1.H2.R1.H1: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 /-!
 Nonhalting of each listed table by a FAR (finite automata reduction) certificate:
@@ -70,15 +72,6 @@ def Table.flip (tb : Table) : Table :=
    tb.t20.map Move.flip, tb.t21.map Move.flip,
    tb.t30.map Move.flip, tb.t31.map Move.flip⟩
 
-theorem Table.get_set_self (tb : Table) (q : State) (a : Symbol) (m : Move) :
-    (tb.set q a m).get q a = some m := by
-  fin_cases q <;> fin_cases a <;> rfl
-
-theorem Table.get_set_ne (tb : Table) {q q' : State} {a a' : Symbol} (m : Move)
-    (h : (q', a') ≠ (q, a)) : (tb.set q a m).get q' a' = tb.get q' a' := by
-  fin_cases q <;> fin_cases a <;> fin_cases q' <;> fin_cases a' <;>
-    first | rfl | exact absurd rfl h
-
 theorem Table.get_flip (tb : Table) (q : State) (a : Symbol) :
     tb.flip.get q a = (tb.get q a).map Move.flip := by
   fin_cases q <;> fin_cases a <;> rfl
@@ -109,16 +102,6 @@ def listEq : List Symbol → List Symbol → Bool
   | x :: xs, y :: ys => Nat.beq x.val y.val && listEq xs ys
   | _, _ => false
 
-theorem listEq_eq_true {xs ys : List Symbol} (h : listEq xs ys = true) : xs = ys := by
-  induction xs generalizing ys with
-  | nil => cases ys with | nil => rfl | cons _ _ => simp [listEq] at h
-  | cons x xs ih =>
-    cases ys with
-    | nil => simp [listEq] at h
-    | cons y ys =>
-      simp only [listEq, Bool.and_eq_true] at h
-      rw [Fin.ext (Nat.eq_of_beq_eq_true h.1), ih h.2]
-
 def Position.move (c : Position) (m : Move) : Position :=
   if m.left then ⟨m.state, c.ls.tail, symHead c.ls, push m.write c.rs⟩
   else ⟨m.state, push m.write c.ls, symHead c.rs, c.rs.tail⟩
@@ -140,23 +123,11 @@ theorem mk_push (a : Symbol) (xs : List Symbol) :
 def Position.view (c : Position) : Cfg Symbol State :=
   ⟨some c.state, ⟨c.head, ListBlank.mk c.ls, ListBlank.mk c.rs⟩⟩
 
-theorem view_start : startPos.view = Machine.init [] := rfl
-
 def Move.command (m : Move) : Option (Option State × Stmt Symbol) :=
   some (some m.state, Stmt.write m.write (if m.left then Dir.left else Dir.right))
 
 def Matches (M : Machine4) (tb : Table) : Prop :=
   ∀ q a m, tb.get q a = some m → M q a = m.command
-
-theorem matches_set {M : Machine4} {tb : Table} {q : State} {a : Symbol} {m : Move}
-    (hm : Matches M tb) (h : M q a = m.command) : Matches M (tb.set q a m) := by
-  intro q' a' m' hh
-  by_cases e : (q', a') = (q, a)
-  · rcases Prod.mk.inj e with ⟨rfl, rfl⟩
-    rw [Table.get_set_self] at hh
-    exact (Option.some.inj hh) ▸ h
-  · rw [Table.get_set_ne tb m e] at hh
-    exact hm q' a' m' hh
 
 theorem step_move {M : Machine4} {tb : Table} (hm : Matches M tb) (c : Position) (m : Move)
     (h : tb.get c.state c.head = some m) :

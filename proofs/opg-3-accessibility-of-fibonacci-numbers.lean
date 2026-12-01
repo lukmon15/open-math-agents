@@ -344,13 +344,18 @@ theorem rank_drop_all :
 theorem rank_bound_all : ∀ v : Fin 232, rankOfVal v.val ≤ 18 := by
   decide +kernel
 
-
-
-lemma chain20_false (r0 : ℕ) (r1 : ℕ) (r2 : ℕ) (r3 : ℕ) (r4 : ℕ) (r5 : ℕ) (r6 : ℕ) (r7 : ℕ) (r8 : ℕ) (r9 : ℕ) (r10 : ℕ) (r11 : ℕ) (r12 : ℕ) (r13 : ℕ) (r14 : ℕ) (r15 : ℕ) (r16 : ℕ) (r17 : ℕ) (r18 : ℕ) (r19 : ℕ) (hb : r0 ≤ 18) (hr0 : r1 < r0) (hr1 : r2 < r1) (hr2 : r3 < r2) (hr3 : r4 < r3) (hr4 : r5 < r4) (hr5 : r6 < r5) (hr6 : r7 < r6) (hr7 : r8 < r7) (hr8 : r9 < r8) (hr9 : r10 < r9) (hr10 : r11 < r10) (hr11 : r12 < r11) (hr12 : r13 < r12) (hr13 : r14 < r13) (hr14 : r15 < r14) (hr15 : r16 < r15) (hr16 : r17 < r16) (hr17 : r18 < r17) (hr18 : r19 < r18) : False := by
-  omega
-
-
 def chi (n : ℕ) : Fin 3 := colorOfVal (rhoVal n)
+
+/-- A positive Fibonacci step between two terms of the same color lowers the rank. -/
+lemma rank_drop {a b : ℕ} (hlt : a < b)
+    (hf : b - a ∈ OMA.S_opg_3_accessibility_of_fibonacci_numbers.fibSet)
+    (hcol : chi b = chi a) : rankOfVal (rhoVal b) < rankOfVal (rhoVal a) := by
+  obtain ⟨n, hn, heq⟩ := hf
+  obtain ⟨s, hs, hshift⟩ := rho_step_nat a n hn
+  rw [heq, Nat.add_sub_of_le hlt.le] at hshift
+  change colorOfVal (rhoVal b) = colorOfVal (rhoVal a) at hcol
+  rw [hshift] at hcol ⊢
+  exact rank_drop_all ⟨rhoVal a, rhoVal_lt a⟩ ⟨s, hs⟩ hcol
 
 end FibonacciAccessibility
 
@@ -358,257 +363,16 @@ open FibonacciAccessibility
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_opg_3_accessibility_of_fibonacci_numbers.main) := by
   intro hmain
-  rcases hmain chi 20 (by norm_num) with ⟨x, hxpos, hcol, hstep⟩
-  have ht0 := hstep ⟨0, by norm_num⟩ (by norm_num)
-  rcases ht0.2 with ⟨n0, hn0ge, hn0eq⟩
-  rcases rho_step_nat (x ⟨0, by norm_num⟩) n0 hn0ge with ⟨s0, hs0S, hs0eq⟩
-  have hxnext0 : x ⟨1, by norm_num⟩ = x ⟨0, by norm_num⟩ + Nat.fib n0 := by
-    have hlt := ht0.1
-    rw [hn0eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext0] at hs0eq
-  have hc0 : colorOfVal ((rhoVal (x ⟨0, by norm_num⟩) + s0) % 232) = colorOfVal (rhoVal (x ⟨0, by norm_num⟩)) := by
-    rw [← hs0eq]
-    exact (hcol ⟨0, by norm_num⟩ ⟨1, by norm_num⟩).symm
-  have hdrop0 := rank_drop_all ⟨rhoVal (x ⟨0, by norm_num⟩), rhoVal_lt _⟩ ⟨s0, hs0S⟩ hc0
-  rw [← hs0eq] at hdrop0
-  have ht1 := hstep ⟨1, by norm_num⟩ (by norm_num)
-  rcases ht1.2 with ⟨n1, hn1ge, hn1eq⟩
-  rcases rho_step_nat (x ⟨1, by norm_num⟩) n1 hn1ge with ⟨s1, hs1S, hs1eq⟩
-  have hxnext1 : x ⟨2, by norm_num⟩ = x ⟨1, by norm_num⟩ + Nat.fib n1 := by
-    have hlt := ht1.1
-    rw [hn1eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext1] at hs1eq
-  have hc1 : colorOfVal ((rhoVal (x ⟨1, by norm_num⟩) + s1) % 232) = colorOfVal (rhoVal (x ⟨1, by norm_num⟩)) := by
-    rw [← hs1eq]
-    exact (hcol ⟨1, by norm_num⟩ ⟨2, by norm_num⟩).symm
-  have hdrop1 := rank_drop_all ⟨rhoVal (x ⟨1, by norm_num⟩), rhoVal_lt _⟩ ⟨s1, hs1S⟩ hc1
-  rw [← hs1eq] at hdrop1
-  have ht2 := hstep ⟨2, by norm_num⟩ (by norm_num)
-  rcases ht2.2 with ⟨n2, hn2ge, hn2eq⟩
-  rcases rho_step_nat (x ⟨2, by norm_num⟩) n2 hn2ge with ⟨s2, hs2S, hs2eq⟩
-  have hxnext2 : x ⟨3, by norm_num⟩ = x ⟨2, by norm_num⟩ + Nat.fib n2 := by
-    have hlt := ht2.1
-    rw [hn2eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext2] at hs2eq
-  have hc2 : colorOfVal ((rhoVal (x ⟨2, by norm_num⟩) + s2) % 232) = colorOfVal (rhoVal (x ⟨2, by norm_num⟩)) := by
-    rw [← hs2eq]
-    exact (hcol ⟨2, by norm_num⟩ ⟨3, by norm_num⟩).symm
-  have hdrop2 := rank_drop_all ⟨rhoVal (x ⟨2, by norm_num⟩), rhoVal_lt _⟩ ⟨s2, hs2S⟩ hc2
-  rw [← hs2eq] at hdrop2
-  have ht3 := hstep ⟨3, by norm_num⟩ (by norm_num)
-  rcases ht3.2 with ⟨n3, hn3ge, hn3eq⟩
-  rcases rho_step_nat (x ⟨3, by norm_num⟩) n3 hn3ge with ⟨s3, hs3S, hs3eq⟩
-  have hxnext3 : x ⟨4, by norm_num⟩ = x ⟨3, by norm_num⟩ + Nat.fib n3 := by
-    have hlt := ht3.1
-    rw [hn3eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext3] at hs3eq
-  have hc3 : colorOfVal ((rhoVal (x ⟨3, by norm_num⟩) + s3) % 232) = colorOfVal (rhoVal (x ⟨3, by norm_num⟩)) := by
-    rw [← hs3eq]
-    exact (hcol ⟨3, by norm_num⟩ ⟨4, by norm_num⟩).symm
-  have hdrop3 := rank_drop_all ⟨rhoVal (x ⟨3, by norm_num⟩), rhoVal_lt _⟩ ⟨s3, hs3S⟩ hc3
-  rw [← hs3eq] at hdrop3
-  have ht4 := hstep ⟨4, by norm_num⟩ (by norm_num)
-  rcases ht4.2 with ⟨n4, hn4ge, hn4eq⟩
-  rcases rho_step_nat (x ⟨4, by norm_num⟩) n4 hn4ge with ⟨s4, hs4S, hs4eq⟩
-  have hxnext4 : x ⟨5, by norm_num⟩ = x ⟨4, by norm_num⟩ + Nat.fib n4 := by
-    have hlt := ht4.1
-    rw [hn4eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext4] at hs4eq
-  have hc4 : colorOfVal ((rhoVal (x ⟨4, by norm_num⟩) + s4) % 232) = colorOfVal (rhoVal (x ⟨4, by norm_num⟩)) := by
-    rw [← hs4eq]
-    exact (hcol ⟨4, by norm_num⟩ ⟨5, by norm_num⟩).symm
-  have hdrop4 := rank_drop_all ⟨rhoVal (x ⟨4, by norm_num⟩), rhoVal_lt _⟩ ⟨s4, hs4S⟩ hc4
-  rw [← hs4eq] at hdrop4
-  have ht5 := hstep ⟨5, by norm_num⟩ (by norm_num)
-  rcases ht5.2 with ⟨n5, hn5ge, hn5eq⟩
-  rcases rho_step_nat (x ⟨5, by norm_num⟩) n5 hn5ge with ⟨s5, hs5S, hs5eq⟩
-  have hxnext5 : x ⟨6, by norm_num⟩ = x ⟨5, by norm_num⟩ + Nat.fib n5 := by
-    have hlt := ht5.1
-    rw [hn5eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext5] at hs5eq
-  have hc5 : colorOfVal ((rhoVal (x ⟨5, by norm_num⟩) + s5) % 232) = colorOfVal (rhoVal (x ⟨5, by norm_num⟩)) := by
-    rw [← hs5eq]
-    exact (hcol ⟨5, by norm_num⟩ ⟨6, by norm_num⟩).symm
-  have hdrop5 := rank_drop_all ⟨rhoVal (x ⟨5, by norm_num⟩), rhoVal_lt _⟩ ⟨s5, hs5S⟩ hc5
-  rw [← hs5eq] at hdrop5
-  have ht6 := hstep ⟨6, by norm_num⟩ (by norm_num)
-  rcases ht6.2 with ⟨n6, hn6ge, hn6eq⟩
-  rcases rho_step_nat (x ⟨6, by norm_num⟩) n6 hn6ge with ⟨s6, hs6S, hs6eq⟩
-  have hxnext6 : x ⟨7, by norm_num⟩ = x ⟨6, by norm_num⟩ + Nat.fib n6 := by
-    have hlt := ht6.1
-    rw [hn6eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext6] at hs6eq
-  have hc6 : colorOfVal ((rhoVal (x ⟨6, by norm_num⟩) + s6) % 232) = colorOfVal (rhoVal (x ⟨6, by norm_num⟩)) := by
-    rw [← hs6eq]
-    exact (hcol ⟨6, by norm_num⟩ ⟨7, by norm_num⟩).symm
-  have hdrop6 := rank_drop_all ⟨rhoVal (x ⟨6, by norm_num⟩), rhoVal_lt _⟩ ⟨s6, hs6S⟩ hc6
-  rw [← hs6eq] at hdrop6
-  have ht7 := hstep ⟨7, by norm_num⟩ (by norm_num)
-  rcases ht7.2 with ⟨n7, hn7ge, hn7eq⟩
-  rcases rho_step_nat (x ⟨7, by norm_num⟩) n7 hn7ge with ⟨s7, hs7S, hs7eq⟩
-  have hxnext7 : x ⟨8, by norm_num⟩ = x ⟨7, by norm_num⟩ + Nat.fib n7 := by
-    have hlt := ht7.1
-    rw [hn7eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext7] at hs7eq
-  have hc7 : colorOfVal ((rhoVal (x ⟨7, by norm_num⟩) + s7) % 232) = colorOfVal (rhoVal (x ⟨7, by norm_num⟩)) := by
-    rw [← hs7eq]
-    exact (hcol ⟨7, by norm_num⟩ ⟨8, by norm_num⟩).symm
-  have hdrop7 := rank_drop_all ⟨rhoVal (x ⟨7, by norm_num⟩), rhoVal_lt _⟩ ⟨s7, hs7S⟩ hc7
-  rw [← hs7eq] at hdrop7
-  have ht8 := hstep ⟨8, by norm_num⟩ (by norm_num)
-  rcases ht8.2 with ⟨n8, hn8ge, hn8eq⟩
-  rcases rho_step_nat (x ⟨8, by norm_num⟩) n8 hn8ge with ⟨s8, hs8S, hs8eq⟩
-  have hxnext8 : x ⟨9, by norm_num⟩ = x ⟨8, by norm_num⟩ + Nat.fib n8 := by
-    have hlt := ht8.1
-    rw [hn8eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext8] at hs8eq
-  have hc8 : colorOfVal ((rhoVal (x ⟨8, by norm_num⟩) + s8) % 232) = colorOfVal (rhoVal (x ⟨8, by norm_num⟩)) := by
-    rw [← hs8eq]
-    exact (hcol ⟨8, by norm_num⟩ ⟨9, by norm_num⟩).symm
-  have hdrop8 := rank_drop_all ⟨rhoVal (x ⟨8, by norm_num⟩), rhoVal_lt _⟩ ⟨s8, hs8S⟩ hc8
-  rw [← hs8eq] at hdrop8
-  have ht9 := hstep ⟨9, by norm_num⟩ (by norm_num)
-  rcases ht9.2 with ⟨n9, hn9ge, hn9eq⟩
-  rcases rho_step_nat (x ⟨9, by norm_num⟩) n9 hn9ge with ⟨s9, hs9S, hs9eq⟩
-  have hxnext9 : x ⟨10, by norm_num⟩ = x ⟨9, by norm_num⟩ + Nat.fib n9 := by
-    have hlt := ht9.1
-    rw [hn9eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext9] at hs9eq
-  have hc9 : colorOfVal ((rhoVal (x ⟨9, by norm_num⟩) + s9) % 232) = colorOfVal (rhoVal (x ⟨9, by norm_num⟩)) := by
-    rw [← hs9eq]
-    exact (hcol ⟨9, by norm_num⟩ ⟨10, by norm_num⟩).symm
-  have hdrop9 := rank_drop_all ⟨rhoVal (x ⟨9, by norm_num⟩), rhoVal_lt _⟩ ⟨s9, hs9S⟩ hc9
-  rw [← hs9eq] at hdrop9
-  have ht10 := hstep ⟨10, by norm_num⟩ (by norm_num)
-  rcases ht10.2 with ⟨n10, hn10ge, hn10eq⟩
-  rcases rho_step_nat (x ⟨10, by norm_num⟩) n10 hn10ge with ⟨s10, hs10S, hs10eq⟩
-  have hxnext10 : x ⟨11, by norm_num⟩ = x ⟨10, by norm_num⟩ + Nat.fib n10 := by
-    have hlt := ht10.1
-    rw [hn10eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext10] at hs10eq
-  have hc10 : colorOfVal ((rhoVal (x ⟨10, by norm_num⟩) + s10) % 232) = colorOfVal (rhoVal (x ⟨10, by norm_num⟩)) := by
-    rw [← hs10eq]
-    exact (hcol ⟨10, by norm_num⟩ ⟨11, by norm_num⟩).symm
-  have hdrop10 := rank_drop_all ⟨rhoVal (x ⟨10, by norm_num⟩), rhoVal_lt _⟩ ⟨s10, hs10S⟩ hc10
-  rw [← hs10eq] at hdrop10
-  have ht11 := hstep ⟨11, by norm_num⟩ (by norm_num)
-  rcases ht11.2 with ⟨n11, hn11ge, hn11eq⟩
-  rcases rho_step_nat (x ⟨11, by norm_num⟩) n11 hn11ge with ⟨s11, hs11S, hs11eq⟩
-  have hxnext11 : x ⟨12, by norm_num⟩ = x ⟨11, by norm_num⟩ + Nat.fib n11 := by
-    have hlt := ht11.1
-    rw [hn11eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext11] at hs11eq
-  have hc11 : colorOfVal ((rhoVal (x ⟨11, by norm_num⟩) + s11) % 232) = colorOfVal (rhoVal (x ⟨11, by norm_num⟩)) := by
-    rw [← hs11eq]
-    exact (hcol ⟨11, by norm_num⟩ ⟨12, by norm_num⟩).symm
-  have hdrop11 := rank_drop_all ⟨rhoVal (x ⟨11, by norm_num⟩), rhoVal_lt _⟩ ⟨s11, hs11S⟩ hc11
-  rw [← hs11eq] at hdrop11
-  have ht12 := hstep ⟨12, by norm_num⟩ (by norm_num)
-  rcases ht12.2 with ⟨n12, hn12ge, hn12eq⟩
-  rcases rho_step_nat (x ⟨12, by norm_num⟩) n12 hn12ge with ⟨s12, hs12S, hs12eq⟩
-  have hxnext12 : x ⟨13, by norm_num⟩ = x ⟨12, by norm_num⟩ + Nat.fib n12 := by
-    have hlt := ht12.1
-    rw [hn12eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext12] at hs12eq
-  have hc12 : colorOfVal ((rhoVal (x ⟨12, by norm_num⟩) + s12) % 232) = colorOfVal (rhoVal (x ⟨12, by norm_num⟩)) := by
-    rw [← hs12eq]
-    exact (hcol ⟨12, by norm_num⟩ ⟨13, by norm_num⟩).symm
-  have hdrop12 := rank_drop_all ⟨rhoVal (x ⟨12, by norm_num⟩), rhoVal_lt _⟩ ⟨s12, hs12S⟩ hc12
-  rw [← hs12eq] at hdrop12
-  have ht13 := hstep ⟨13, by norm_num⟩ (by norm_num)
-  rcases ht13.2 with ⟨n13, hn13ge, hn13eq⟩
-  rcases rho_step_nat (x ⟨13, by norm_num⟩) n13 hn13ge with ⟨s13, hs13S, hs13eq⟩
-  have hxnext13 : x ⟨14, by norm_num⟩ = x ⟨13, by norm_num⟩ + Nat.fib n13 := by
-    have hlt := ht13.1
-    rw [hn13eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext13] at hs13eq
-  have hc13 : colorOfVal ((rhoVal (x ⟨13, by norm_num⟩) + s13) % 232) = colorOfVal (rhoVal (x ⟨13, by norm_num⟩)) := by
-    rw [← hs13eq]
-    exact (hcol ⟨13, by norm_num⟩ ⟨14, by norm_num⟩).symm
-  have hdrop13 := rank_drop_all ⟨rhoVal (x ⟨13, by norm_num⟩), rhoVal_lt _⟩ ⟨s13, hs13S⟩ hc13
-  rw [← hs13eq] at hdrop13
-  have ht14 := hstep ⟨14, by norm_num⟩ (by norm_num)
-  rcases ht14.2 with ⟨n14, hn14ge, hn14eq⟩
-  rcases rho_step_nat (x ⟨14, by norm_num⟩) n14 hn14ge with ⟨s14, hs14S, hs14eq⟩
-  have hxnext14 : x ⟨15, by norm_num⟩ = x ⟨14, by norm_num⟩ + Nat.fib n14 := by
-    have hlt := ht14.1
-    rw [hn14eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext14] at hs14eq
-  have hc14 : colorOfVal ((rhoVal (x ⟨14, by norm_num⟩) + s14) % 232) = colorOfVal (rhoVal (x ⟨14, by norm_num⟩)) := by
-    rw [← hs14eq]
-    exact (hcol ⟨14, by norm_num⟩ ⟨15, by norm_num⟩).symm
-  have hdrop14 := rank_drop_all ⟨rhoVal (x ⟨14, by norm_num⟩), rhoVal_lt _⟩ ⟨s14, hs14S⟩ hc14
-  rw [← hs14eq] at hdrop14
-  have ht15 := hstep ⟨15, by norm_num⟩ (by norm_num)
-  rcases ht15.2 with ⟨n15, hn15ge, hn15eq⟩
-  rcases rho_step_nat (x ⟨15, by norm_num⟩) n15 hn15ge with ⟨s15, hs15S, hs15eq⟩
-  have hxnext15 : x ⟨16, by norm_num⟩ = x ⟨15, by norm_num⟩ + Nat.fib n15 := by
-    have hlt := ht15.1
-    rw [hn15eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext15] at hs15eq
-  have hc15 : colorOfVal ((rhoVal (x ⟨15, by norm_num⟩) + s15) % 232) = colorOfVal (rhoVal (x ⟨15, by norm_num⟩)) := by
-    rw [← hs15eq]
-    exact (hcol ⟨15, by norm_num⟩ ⟨16, by norm_num⟩).symm
-  have hdrop15 := rank_drop_all ⟨rhoVal (x ⟨15, by norm_num⟩), rhoVal_lt _⟩ ⟨s15, hs15S⟩ hc15
-  rw [← hs15eq] at hdrop15
-  have ht16 := hstep ⟨16, by norm_num⟩ (by norm_num)
-  rcases ht16.2 with ⟨n16, hn16ge, hn16eq⟩
-  rcases rho_step_nat (x ⟨16, by norm_num⟩) n16 hn16ge with ⟨s16, hs16S, hs16eq⟩
-  have hxnext16 : x ⟨17, by norm_num⟩ = x ⟨16, by norm_num⟩ + Nat.fib n16 := by
-    have hlt := ht16.1
-    rw [hn16eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext16] at hs16eq
-  have hc16 : colorOfVal ((rhoVal (x ⟨16, by norm_num⟩) + s16) % 232) = colorOfVal (rhoVal (x ⟨16, by norm_num⟩)) := by
-    rw [← hs16eq]
-    exact (hcol ⟨16, by norm_num⟩ ⟨17, by norm_num⟩).symm
-  have hdrop16 := rank_drop_all ⟨rhoVal (x ⟨16, by norm_num⟩), rhoVal_lt _⟩ ⟨s16, hs16S⟩ hc16
-  rw [← hs16eq] at hdrop16
-  have ht17 := hstep ⟨17, by norm_num⟩ (by norm_num)
-  rcases ht17.2 with ⟨n17, hn17ge, hn17eq⟩
-  rcases rho_step_nat (x ⟨17, by norm_num⟩) n17 hn17ge with ⟨s17, hs17S, hs17eq⟩
-  have hxnext17 : x ⟨18, by norm_num⟩ = x ⟨17, by norm_num⟩ + Nat.fib n17 := by
-    have hlt := ht17.1
-    rw [hn17eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext17] at hs17eq
-  have hc17 : colorOfVal ((rhoVal (x ⟨17, by norm_num⟩) + s17) % 232) = colorOfVal (rhoVal (x ⟨17, by norm_num⟩)) := by
-    rw [← hs17eq]
-    exact (hcol ⟨17, by norm_num⟩ ⟨18, by norm_num⟩).symm
-  have hdrop17 := rank_drop_all ⟨rhoVal (x ⟨17, by norm_num⟩), rhoVal_lt _⟩ ⟨s17, hs17S⟩ hc17
-  rw [← hs17eq] at hdrop17
-  have ht18 := hstep ⟨18, by norm_num⟩ (by norm_num)
-  rcases ht18.2 with ⟨n18, hn18ge, hn18eq⟩
-  rcases rho_step_nat (x ⟨18, by norm_num⟩) n18 hn18ge with ⟨s18, hs18S, hs18eq⟩
-  have hxnext18 : x ⟨19, by norm_num⟩ = x ⟨18, by norm_num⟩ + Nat.fib n18 := by
-    have hlt := ht18.1
-    rw [hn18eq, Nat.add_comm]
-    exact (Nat.sub_add_cancel hlt.le).symm
-  rw [← hxnext18] at hs18eq
-  have hc18 : colorOfVal ((rhoVal (x ⟨18, by norm_num⟩) + s18) % 232) = colorOfVal (rhoVal (x ⟨18, by norm_num⟩)) := by
-    rw [← hs18eq]
-    exact (hcol ⟨18, by norm_num⟩ ⟨19, by norm_num⟩).symm
-  have hdrop18 := rank_drop_all ⟨rhoVal (x ⟨18, by norm_num⟩), rhoVal_lt _⟩ ⟨s18, hs18S⟩ hc18
-  rw [← hs18eq] at hdrop18
-  clear hxpos hcol hstep ht0 n0 hn0ge hn0eq s0 hs0S hs0eq hxnext0 hc0 ht1 n1 hn1ge hn1eq s1 hs1S hs1eq hxnext1 hc1 ht2 n2 hn2ge hn2eq s2 hs2S hs2eq hxnext2 hc2 ht3 n3 hn3ge hn3eq s3 hs3S hs3eq hxnext3 hc3 ht4 n4 hn4ge hn4eq s4 hs4S hs4eq hxnext4 hc4 ht5 n5 hn5ge hn5eq s5 hs5S hs5eq hxnext5 hc5 ht6 n6 hn6ge hn6eq s6 hs6S hs6eq hxnext6 hc6 ht7 n7 hn7ge hn7eq s7 hs7S hs7eq hxnext7 hc7 ht8 n8 hn8ge hn8eq s8 hs8S hs8eq hxnext8 hc8 ht9 n9 hn9ge hn9eq s9 hs9S hs9eq hxnext9 hc9 ht10 n10 hn10ge hn10eq s10 hs10S hs10eq hxnext10 hc10 ht11 n11 hn11ge hn11eq s11 hs11S hs11eq hxnext11 hc11 ht12 n12 hn12ge hn12eq s12 hs12S hs12eq hxnext12 hc12 ht13 n13 hn13ge hn13eq s13 hs13S hs13eq hxnext13 hc13 ht14 n14 hn14ge hn14eq s14 hs14S hs14eq hxnext14 hc14 ht15 n15 hn15ge hn15eq s15 hs15S hs15eq hxnext15 hc15 ht16 n16 hn16ge hn16eq s16 hs16S hs16eq hxnext16 hc16 ht17 n17 hn17ge hn17eq s17 hs17S hs17eq hxnext17 hc17 ht18 n18 hn18ge hn18eq s18 hs18S hs18eq hxnext18 hc18
-  have hb0 := rank_bound_all ⟨rhoVal (x ⟨0, by norm_num⟩), rhoVal_lt _⟩
-  exact chain20_false (rankOfVal (rhoVal (x ⟨0, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨1, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨2, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨3, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨4, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨5, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨6, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨7, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨8, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨9, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨10, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨11, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨12, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨13, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨14, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨15, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨16, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨17, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨18, by norm_num⟩))) (rankOfVal (rhoVal (x ⟨19, by norm_num⟩))) hb0 hdrop0 hdrop1 hdrop2 hdrop3 hdrop4 hdrop5 hdrop6 hdrop7 hdrop8 hdrop9 hdrop10 hdrop11 hdrop12 hdrop13 hdrop14 hdrop15 hdrop16 hdrop17 hdrop18
-
-
-
+  obtain ⟨x, _, hcol, hstep⟩ := hmain chi 20 (by decide)
+  have bound (i : ℕ) (hi : i < 20) : rankOfVal (rhoVal (x ⟨i, hi⟩)) + i ≤ 18 := by
+    induction i with
+    | zero => exact rank_bound_all ⟨_, rhoVal_lt _⟩
+    | succ i ih =>
+      have hi' : i < 20 := by omega
+      obtain ⟨hlt, hf⟩ := hstep ⟨i, hi'⟩ hi
+      have drop : rankOfVal (rhoVal (x ⟨i + 1, hi⟩)) < rankOfVal (rhoVal (x ⟨i, hi'⟩)) :=
+        rank_drop hlt hf (hcol _ _)
+      have prev := ih hi'
+      omega
+  have last := bound 19 (by decide)
+  omega

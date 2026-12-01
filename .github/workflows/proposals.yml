@@ -2,8 +2,6 @@
 # or runs pull request code; it reads the proposed JSON file through the API and validates it with the script from main.
 name: proposals
 on:
-  schedule:
-    - cron: "17,47 * * * *"
   workflow_dispatch:
     inputs:
       dry_run: { description: "Report only, merge nothing", type: boolean, default: false }

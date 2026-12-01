@@ -26,19 +26,8 @@ theorem cat_eq : cat ^ 2 * X + 1 = cat := by
   have := congrArg (map (Nat.castRingHom ℚ)) catalanSeries_sq_mul_X_add_one
   simpa [cat] using this
 
-theorem catalan_subst (u : PowerSeries ℚ) (hu : constantCoeff u = 0) :
-    (catalanSeries.map (Nat.castRingHom ℚ)).subst u ^ 2 * u + 1 =
-      (catalanSeries.map (Nat.castRingHom ℚ)).subst u := by
-  have ha := HasSubst.of_constantCoeff_zero' hu
-  have hc := congrArg (substAlgHom ha) cat_eq
-  rw [map_add, map_mul, map_pow, map_one, substAlgHom_X, coe_substAlgHom] at hc
-  exact hc
-
-theorem nC' (n : ℕ) [n.AtLeastTwo] : (OfNat.ofNat n : PowerSeries ℚ) = C (OfNat.ofNat n : ℚ) :=
-  (map_ofNat C n).symm
-
 theorem h4 : (4 : PowerSeries ℚ) * C (1 / 4) = 1 := by
-  rw [nC', ← map_mul]; norm_num
+  rw [nC, ← map_mul]; norm_num
 
 theorem sqrt_exists (u : PowerSeries ℚ) (hu : constantCoeff u = 0) :
     ∃ S : PowerSeries ℚ, S ^ 2 = 1 - 4 * u ∧ constantCoeff S = 1 := by
@@ -54,7 +43,7 @@ theorem exists_gf : ∃ S A, IsGF S A := by
   have hS' : S ^ 2 = 1 - 2 * X - 5 * X ^ 2 + 6 * X ^ 3 + X ^ 4 := by linear_combination hS - (1 - (1 - 2 * X - 5 * X ^ 2 + 6 * X ^ 3 + X ^ 4)) * h4
   have h1 := congrArg (coeff 1) hS'
   rw [pow_two, coeff_mul] at h1
-  simp [Finset.Nat.antidiagonal_succ, hS0, coeff_X, coeff_one, nC', coeff_C_mul, coeff_X_pow] at h1
+  simp [Finset.Nat.antidiagonal_succ, hS0, coeff_X, coeff_one, nC, coeff_C_mul, coeff_X_pow] at h1
   have hd : X ^ 2 ∣ (1 - X - X ^ 2 - S) := by
     rw [X_pow_dvd_iff]
     intro m hm
@@ -132,7 +121,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a160823.main := by
   refine ⟨Pa160823.exists_gf, fun S0 A h n hn => ?_⟩
   have e := congrArg (coeff n) (Pa160823.ode S0 A h)
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 5 := ⟨n - 5, by omega⟩
-  simp only [show k + 5 - 1 = k + 4 by omega, show k + 5 - 2 = k + 3 by omega, show k + 5 - 3 = k + 2 by omega, show k + 5 - 4 = k + 1 by omega, show k + 5 - 5 = k by omega]
+  simp only [Nat.reduceSubDiff]
   simp only [Pa160823.nC, sub_mul, add_mul, neg_mul, pow_succ, pow_zero, one_mul, mul_assoc, map_add,
     map_sub, map_neg, coeff_C_mul, Pa160823.cXd, coeff_succ_X_mul, coeff_derivative, coeff_X,
     coeff_one] at e

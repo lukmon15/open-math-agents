@@ -1,14 +1,10 @@
 import OMAStatements.S_mo_286705
 import Mathlib
 
+-- Original Lean proof by @Genbox.
+-- Statement by @MMexicann.
+
 open Polynomial Finset OMA.S_mo_286705
-
-private theorem mul0 (p q : ℝ[X]) : (p*q).coeff 0 = p.coeff 0 * q.coeff 0 := by
-  simp [Polynomial.coeff_mul]
-
-private theorem mul1 (p q : ℝ[X]) : (p*q).coeff 1 = p.coeff 0 * q.coeff 1 + p.coeff 1 * q.coeff 0 := by
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  simp [Finset.sum_range_succ]
 
 private theorem mul2 (p q : ℝ[X]) : (p*q).coeff 2 = p.coeff 0 * q.coeff 2 + p.coeff 1 * q.coeff 1 + p.coeff 2 * q.coeff 0 := by
   rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
@@ -20,71 +16,57 @@ private theorem pow_coeff (p : ℝ[X]) (hp : p.coeff 0 = 1) (n : ℕ) :
   induction n with
   | zero => norm_num [Polynomial.coeff_one]
   | succ n ih =>
-      rw [pow_succ, mul0, mul1, mul2]
-      rcases ih with ⟨h0,h1,h2⟩
-      rw [h0,h1,hp]
-      push_cast
-      constructor
-      · ring
-      constructor
-      · ring
-      · nlinarith
-private theorem base_coeff (d : ℕ) (hd : 2 ≤ d) :
-    (∑ j ∈ range (d+1), (X : ℝ[X])^j).coeff 0 = 1 ∧
-    (∑ j ∈ range (d+1), (X : ℝ[X])^j).coeff 1 = 1 ∧
-    (∑ j ∈ range (d+1), (X : ℝ[X])^j).coeff 2 = 1 := by
-  simp [Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow, show 1 < d+1 by omega,
-    show 2 < d+1 by omega]
+    obtain ⟨h0, h1, h2⟩ := ih
+    simp only [pow_succ p n, mul_coeff_zero, mul_coeff_one, mul2, h0, h1, hp,
+      Nat.cast_succ, one_mul, mul_one, true_and]
+    constructor
+    · ring
+    · linear_combination h2
+
+private theorem geometric_coeff {d k : ℕ} (hk : k ≤ d) :
+    (∑ j ∈ range (d+1), (X : ℝ[X])^j).coeff k = 1 := by
+  simp [finsetSum_coeff, coeff_X_pow, Nat.lt_succ_of_le hk]
+
 private theorem value_coeff (d n : ℕ) (hd : 2 ≤ d) (i : Fin (n+1)) :
     value d 1 n i = (n : ℝ) - 2 * i.val ∧
     2 * value d 2 n i = ((n : ℝ) - 2 * i.val)^2 + ((n : ℝ) - 2 * i.val) := by
   let p : ℝ[X] := 1 - X
   let q : ℝ[X] := ∑ j ∈ range (d+1), X^j
-  have hp0 : p.coeff 0 = 1 := by norm_num [p, coeff_sub, coeff_one, coeff_X]
-  have hp1 : p.coeff 1 = -1 := by norm_num [p, coeff_sub, coeff_one, coeff_X]
-  have hp2 : p.coeff 2 = 0 := by norm_num [p, coeff_sub, coeff_one, coeff_X]
-  obtain ⟨hq0, hq1, hq2⟩ := base_coeff d hd
-  have hq0' : q.coeff 0 = 1 := hq0
-  have hq1' : q.coeff 1 = 1 := hq1
-  have hq2' : q.coeff 2 = 1 := hq2
-  obtain ⟨p0,p1,p2⟩ := pow_coeff p hp0 i.val
-  obtain ⟨q0,q1,q2⟩ := pow_coeff q hq0' (n-i.val)
+  have hq {k : ℕ} (hk : k ≤ 2) : q.coeff k = 1 := geometric_coeff (hk.trans hd)
+  obtain ⟨p0, p1, p2⟩ := pow_coeff p (by simp [p]) i.val
+  obtain ⟨q0, q1, q2⟩ := pow_coeff q (hq (by decide : 0 ≤ 2)) (n-i.val)
   have hi : i.val ≤ n := Nat.lt_succ_iff.mp i.isLt
-  have hn : ((n - i.val : ℕ) : ℝ) = (n : ℝ) - i.val := by exact Nat.cast_sub hi
-  rw [hn] at q2
+  norm_num [p, coeff_sub, coeff_one, coeff_X] at p1 p2
+  simp only [hq (by decide : 1 ≤ 2), hq (by decide : 2 ≤ 2), Nat.cast_sub hi] at q1 q2
   change (p ^ i.val * q ^ (n-i.val)).coeff 1 = _ ∧ 2 * (p ^ i.val * q ^ (n-i.val)).coeff 2 = _
-  rw [mul1,mul2,p0,p1,q0,q1,hp1,hp2,hq1',hq2',hn] at *
-  constructor <;> nlinarith
+  constructor
+  · rw [mul_coeff_one, p0, p1, q0, q1]
+    ring
+  · rw [mul2, p0, p1, q0, q1]
+    linear_combination p2 + q2
+
 theorem OMA.solution : type_of% @OMA.S_mo_286705.main := by
   intro d n hd w hw
+  have center (i : Fin (n+1)) : (n : ℝ) - 2*i.val = 0 ↔ 2*i.val = n := by
+    rw [sub_eq_zero]
+    constructor <;> intro h <;> exact_mod_cast h.symm
   constructor
-  · rintro ⟨h1,h2⟩ i hi
+  · rintro ⟨h1, h2⟩ i hi
     have hs : (∑ j : Fin (n+1), w j * ((n : ℝ) - 2*j.val)^2) = 0 := by
       calc
         _ = ∑ j : Fin (n+1), (2 * (w j * value d 2 n j) - w j * value d 1 n j) := by
-          apply Finset.sum_congr rfl
-          intro j hj
-          obtain ⟨v1,v2⟩ := value_coeff d n hd j
-          rw [v1]
-          nlinarith [congrArg (fun t : ℝ => w j * t) v2]
-        _ = 0 := by rw [Finset.sum_sub_distrib, ← Finset.mul_sum, h1, h2]; ring
+          refine sum_congr rfl fun j _ => ?_
+          obtain ⟨v1, v2⟩ := value_coeff d n hd j
+          linear_combination w j * v1 - w j * v2
+        _ = 0 := by rw [sum_sub_distrib, ← mul_sum, h1, h2]; ring
     have ht : w i * ((n : ℝ) - 2*i.val)^2 = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => mul_nonneg (hw j) (sq_nonneg _))).mp hs i (Finset.mem_univ _)
-    have hne : (n : ℝ) - 2*i.val ≠ 0 := by
-      intro hzero
-      apply hi
-      have hcast : ((2*i.val : ℕ) : ℝ) = (n : ℝ) := by push_cast; linarith
-      exact_mod_cast hcast
-    exact (mul_eq_zero.mp ht).resolve_right (pow_ne_zero _ hne)
+      (sum_eq_zero_iff_of_nonneg (fun j _ => mul_nonneg (hw j) (sq_nonneg _))).mp hs i (mem_univ _)
+    exact (mul_eq_zero.mp ht).resolve_right (pow_ne_zero _ (mt (center i).mp hi))
   · intro hz
-    constructor <;> apply Finset.sum_eq_zero <;> intro i hi
-    all_goals
+    have hterm (i : Fin (n+1)) : w i * value d 1 n i = 0 ∧ w i * value d 2 n i = 0 := by
       by_cases h : 2*i.val = n
-      · have hcast : (2 : ℝ) * i.val = n := by exact_mod_cast h
-        obtain ⟨v1,v2⟩ := value_coeff d n hd i
-        have ht : (n : ℝ) - 2*i.val = 0 := by linarith
-        rw [ht] at v1 v2
-        norm_num at v2
-        have hv2 : value d 2 n i = 0 := by linarith
-        simp [v1, hv2]
+      · obtain ⟨v1, v2⟩ := value_coeff d n hd i
+        rw [(center i).mpr h] at v1 v2
+        simp [show value d 1 n i = 0 by linarith, show value d 2 n i = 0 by linarith]
       · simp [hz i h]
+    exact ⟨sum_eq_zero (fun i _ => (hterm i).1), sum_eq_zero (fun i _ => (hterm i).2)⟩

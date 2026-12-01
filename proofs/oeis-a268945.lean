@@ -50,7 +50,7 @@ lemma chain_opt {n : ℕ} (r : Option (Fin (n + 1))) (v : Fin (n + 1)) (l : List
     (r.toList ++ v :: l).IsChain R ↔ (∀ p ∈ r, R p v) ∧ (v :: l).IsChain R := by
   rcases r with _ | p
   · simp
-  · simp [List.isChain_cons_cons]
+  · simp
 
 lemma Vd_zero {n : ℕ} (r : Option (Fin (n + 1))) (v : Fin (n + 1)) (t : Fin 0 → Fin (n + 1)) :
     Vd r v t := by
@@ -62,9 +62,7 @@ lemma Vd_cons {m n : ℕ} (r : Option (Fin (n + 1))) (v a : Fin (n + 1)) (s : Fi
   unfold Vd
   rw [reps_cons, Fin.cons_zero]
   split_ifs with h
-  · subst h
-    rw [List.singleton_append, chain_opt]
-    simp
+  · simp [chain_opt]
   · rw [List.nil_append]
 
 /-- G m v r: the valid continuations by m entries. -/
@@ -109,27 +107,15 @@ lemma G_succ {n : ℕ} (m : ℕ) (v : Fin (n + 1)) (r : Option (Fin (n + 1))) :
       · intro t ht
         simp only [mem_filter, mem_univ, true_and] at ht ⊢
         obtain ⟨hV, h0⟩ := ht
-        have e : t = Fin.cons a (Fin.tail t) := by
-          rw [← h0]
-          exact (Fin.cons_self_tail t).symm
+        have e : t = Fin.cons a (Fin.tail t) := by aesop
         rw [e, Vd_cons, if_pos rfl] at hV
         exact hV.2
-      · intro s hs
-        simp only [mem_filter, mem_univ, true_and] at hs ⊢
-        refine ⟨?_, rfl⟩
-        rw [Vd_cons, if_pos rfl]
-        exact ⟨hr, hs⟩
-      · intro t ht
-        simp only [mem_filter, mem_univ, true_and] at ht
-        rw [← ht.2]
-        exact Fin.cons_self_tail t
-      · intro s _
-        simp
+      · simp_all [mem_filter, mem_univ, true_and, Vd_cons]
+      · aesop
+      · simp
     · rw [card_eq_zero, filter_eq_empty_iff]
       rintro t - ⟨hV, h0⟩
-      have e : t = Fin.cons a (Fin.tail t) := by
-        rw [← h0]
-        exact (Fin.cons_self_tail t).symm
+      have e : t = Fin.cons a (Fin.tail t) := by aesop
       rw [e, Vd_cons, if_pos rfl] at hV
       exact hr hV.1
   · rw [if_neg ha]
@@ -137,9 +123,7 @@ lemma G_succ {n : ℕ} (m : ℕ) (v : Fin (n + 1)) (r : Option (Fin (n + 1))) :
     · intro t ht
       simp only [mem_filter, mem_univ, true_and] at ht ⊢
       obtain ⟨hV, h0⟩ := ht
-      have e : t = Fin.cons a (Fin.tail t) := by
-        rw [← h0]
-        exact (Fin.cons_self_tail t).symm
+      have e : t = Fin.cons a (Fin.tail t) := by aesop
       rw [e, Vd_cons, if_neg (Ne.symm ha)] at hV
       exact hV
     · intro s hs
@@ -147,12 +131,8 @@ lemma G_succ {n : ℕ} (m : ℕ) (v : Fin (n + 1)) (r : Option (Fin (n + 1))) :
       refine ⟨?_, rfl⟩
       rw [Vd_cons, if_neg (Ne.symm ha)]
       exact hs
-    · intro t ht
-      simp only [mem_filter, mem_univ, true_and] at ht
-      rw [← ht.2]
-      exact Fin.cons_self_tail t
-    · intro s _
-      simp
+    · aesop
+    · simp
 
 lemma a_eq (n : ℕ) : a n = ∑ v : Fin (n + 1), G 3 v none := by
   unfold a G
@@ -160,23 +140,10 @@ lemma a_eq (n : ℕ) : a n = ∑ v : Fin (n + 1), G 3 v none := by
   refine sum_congr rfl (fun v _ => ?_)
   rw [filter_filter]
   refine card_bij' (fun t _ => Fin.tail t) (fun s _ => Fin.cons v s) ?_ ?_ ?_ ?_
-  · intro t ht
-    simp only [mem_filter, mem_univ, true_and] at ht ⊢
-    obtain ⟨hg, h0⟩ := ht
-    have e : t = Fin.cons v (Fin.tail t) := by
-      rw [← h0]
-      exact (Fin.cons_self_tail t).symm
-    rw [e] at hg
-    exact hg
-  · intro s hs
-    simp only [mem_filter, mem_univ, true_and] at hs ⊢
-    exact ⟨hs, rfl⟩
-  · intro t ht
-    simp only [mem_filter, mem_univ, true_and] at ht
-    rw [← ht.2]
-    exact Fin.cons_self_tail t
-  · intro s _
-    simp
+  · aesop
+  · aesop
+  · aesop
+  · simp
 
 /-- The class of a difference: 0, 1, -1 or other. -/
 def κ {n : ℕ} (δ : Fin (n + 1)) : Fin 4 := if δ = 0 then 0 else if δ = 1 then 1 else if δ = -1 then 2 else 3
@@ -189,36 +156,19 @@ lemma distinct3 {n : ℕ} (hn : 2 ≤ n) :
     (0 : Fin (n + 1)) ≠ 1 ∧ (1 : Fin (n + 1)) ≠ -1 ∧ (0 : Fin (n + 1)) ≠ -1 := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
-  · have := congrArg Fin.val h
-    rw [Fin.val_zero, Fin.val_one'] at this
-    rw [Nat.one_mod_eq_one.mpr (by omega)] at this
-    omega
-  · have := congrArg Fin.val h
-    rw [Fin.val_one', Fin.coe_neg_one, Nat.one_mod_eq_one.mpr (by omega)] at this
-    omega
-  · have := congrArg Fin.val h
-    rw [Fin.val_zero, Fin.coe_neg_one] at this
-    omega
+  · aesop
+  · grind [Fin.val_one', Fin.coe_neg_one]
+  · aesop
 
 lemma R_iff {n : ℕ} (hn : 2 ≤ n) (p c : Fin (n + 1)) : R p c ↔ ok (κ (c - p)) = true := by
   obtain ⟨h01, h1m, h0m⟩ := distinct3 hn
   have hc1 : c = p + 1 ↔ c - p = 1 := (sub_eq_iff_eq_add').symm
-  have hcm : p = c + 1 ↔ c - p = -1 := by
-    rw [sub_eq_iff_eq_add', ← sub_eq_add_neg, eq_sub_iff_add_eq]
-    exact eq_comm
   unfold R κ ok
   rw [hc1]
   generalize c - p = δ
   by_cases e0 : δ = 0
-  · subst e0
-    simp [h01, h0m]
-  · by_cases e1 : δ = 1
-    · subst e1
-      simp [h1m, Ne.symm h01]
-    · by_cases em : δ = -1
-      · subst em
-        simp [Ne.symm h0m, Ne.symm h1m]
-      · simp [e0, e1, em]
+  · aesop
+  · aesop
 
 lemma card_cls {n : ℕ} (hn : 2 ≤ n) (F : Fin 4 → ℤ) (r : Fin (n + 1)) :
     ∑ a : Fin (n + 1), F (κ (a - r)) = F 0 + F 1 + F 2 + ((n : ℤ) - 2) * F 3 := by
@@ -308,18 +258,12 @@ lemma g1_2 (n : ℕ) : g n 1 2 = (n : ℤ) := by
 lemma g1_3 (n : ℕ) : g n 1 3 = (n : ℤ) := by
   rw [g, if_neg (show ¬ (ok 3 = true) by decide), g0_0, g0_1, g0_2, g0_3]
   ring
-lemma g2_0 (n : ℕ) : g n 2 0 = 1 + (n : ℤ) ^ 2 := by
-  rw [g, if_neg (show ¬ (ok 0 = true) by decide), g1_0, g1_1, g1_2, g1_3]
-  ring
-lemma g2_1 (n : ℕ) : g n 2 1 = (n : ℤ) + (n : ℤ) ^ 2 := by
-  rw [g, if_pos (show ok 1 = true from rfl), g1_0, g1_1, g1_2, g1_3]
-  ring
+lemma g2_0 (n : ℕ) : g n 2 0 = 1 + (n : ℤ) ^ 2 := by grind [g, g1_0, g1_1, g1_2, g1_3]
+lemma g2_1 (n : ℕ) : g n 2 1 = (n : ℤ) + (n : ℤ) ^ 2 := by grind [g, g1_0, g1_1, g1_2, g1_3]
 lemma g2_2 (n : ℕ) : g n 2 2 = 1 + (n : ℤ) ^ 2 := by
   rw [g, if_neg (show ¬ (ok 2 = true) by decide), g1_0, g1_1, g1_2, g1_3]
   ring
-lemma g2_3 (n : ℕ) : g n 2 3 = 1 + (n : ℤ) ^ 2 := by
-  rw [g, if_neg (show ¬ (ok 3 = true) by decide), g1_0, g1_1, g1_2, g1_3]
-  ring
+lemma g2_3 (n : ℕ) : g n 2 3 = 1 + (n : ℤ) ^ 2 := by grind [g, g1_0, g1_1, g1_2, g1_3]
 lemma g3_0 (n : ℕ) : g n 3 0 = -1 + 2 * (n : ℤ) + (n : ℤ) ^ 3 := by
   rw [g, if_neg (show ¬ (ok 0 = true) by decide), g2_0, g2_1, g2_2, g2_3]
   ring
@@ -334,18 +278,11 @@ lemma g3_3 (n : ℕ) : g n 3 3 = -1 + 2 * (n : ℤ) + (n : ℤ) ^ 3 := by
   ring
 
 lemma h0 (n : ℕ) : h n 0 = 1 := rfl
-lemma h1 (n : ℕ) : h n 1 = 1 + (n : ℤ) := by
-  rw [h, g0_0, h0]
-  ring
-lemma h2 (n : ℕ) : h n 2 = 2 * (n : ℤ) + (n : ℤ) ^ 2 := by
-  rw [h, g1_0, h1]
-  ring
-lemma h3 (n : ℕ) : h n 3 = 1 + 3 * (n : ℤ) ^ 2 + (n : ℤ) ^ 3 := by
-  rw [h, g2_0, h2]
-  ring
+lemma h1 (n : ℕ) : h n 1 = 1 + (n : ℤ) := by simp [h, g0_0]
+lemma h2 (n : ℕ) : h n 2 = 2 * (n : ℤ) + (n : ℤ) ^ 2 := by grind [h, g1_0, h1]
+lemma h3 (n : ℕ) : h n 3 = 1 + 3 * (n : ℤ) ^ 2 + (n : ℤ) ^ 3 := by grind [h, g2_0, h2]
 
-lemma a_one : a 1 = 10 := by
-  decide
+lemma a_one : a 1 = 10 := by tauto
 
 /-- a(n) as a polynomial in n, for n >= 2. -/
 lemma a_poly (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = 1 + (n : ℚ) + 3 * (n : ℚ) ^ 2 + 4 * (n : ℚ) ^ 3 + (n : ℚ) ^ 4 := by
@@ -354,8 +291,7 @@ lemma a_poly (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = 1 + (n : ℚ) + 3 * (n : �
     push_cast
     rw [sum_congr rfl (fun v _ => (compress hn 3).2 v), sum_const, card_univ, Fintype.card_fin,
       nsmul_eq_mul]
-    push_cast
-    ring
+    simp
   rw [h3] at h1
   have h2 : (a n : ℤ) = 1 + (n : ℤ) + 3 * (n : ℤ) ^ 2 + 4 * (n : ℤ) ^ 3 + (n : ℤ) ^ 4 := by rw [h1]; ring
   exact_mod_cast h2
@@ -372,8 +308,8 @@ lemma a_poly1 (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = 1 + (n : ℚ) + 3 * (n : 
 theorem gf :
     PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) * (1 - X) ^ 5 =
       X * (10 + 13 * X + 5 * X ^ 2 - 5 * X ^ 3 + X ^ 4) := by
-  have v1 : (a 1 : ℚ) = 10 := by exact_mod_cast a_one
-  have v2 : (a 2 : ℚ) = 63 := by rw [a_poly 2 (by norm_num)]; norm_num
+  have v1 : (a 1 : ℚ) = 10 := by tauto
+  have v2 : (a 2 : ℚ) = 63 := by tauto
   have v3 : (a 3 : ℚ) = 220 := by rw [a_poly 3 (by norm_num)]; norm_num
   have v4 : (a 4 : ℚ) = 565 := by rw [a_poly 4 (by norm_num)]; norm_num
   have v5 : (a 5 : ℚ) = 1206 := by rw [a_poly 5 (by norm_num)]; norm_num
@@ -382,33 +318,19 @@ theorem gf :
   have e1 : A * (1 - X) ^ 5 = A - C (5 : ℚ) * (A * X ^ 1) + C (10 : ℚ) * (A * X ^ 2) - C (10 : ℚ) * (A * X ^ 3) + C (5 : ℚ) * (A * X ^ 4) - A * X ^ 5 := by
     simp only [map_ofNat]
     ring
-  have e2 : (X * (10 + 13 * X + 5 * X ^ 2 - 5 * X ^ 3 + X ^ 4) : ℚ⟦X⟧) = X ^ 1 * C (10 : ℚ) + X ^ 2 * C (13 : ℚ) + X ^ 3 * C (5 : ℚ) - X ^ 4 * C (5 : ℚ) + X ^ 5 := by
-    simp only [map_ofNat]
-    ring
+  have e2 : (X * (10 + 13 * X + 5 * X ^ 2 - 5 * X ^ 3 + X ^ 4) : ℚ⟦X⟧) = X ^ 1 * C (10 : ℚ) + X ^ 2 * C (13 : ℚ) + X ^ 3 * C (5 : ℚ) - X ^ 4 * C (5 : ℚ) + X ^ 5 := by grind [map_ofNat]
   rw [e1, e2]
   ext n
   simp only [map_sub, map_add, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, hA, coeff_mk,
     coeff_C_mul]
   rcases n with _ | _ | _ | _ | _ | _ | _ | m
   · simp
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, le_refl, if_true,
-      if_false, v1, v2, v3, v4, v5, v6]
-    all_goals norm_num
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind
+  · grind
   · simp only [show ¬ (m + 7 = 0) by omega,
       show 1 ≤ m + 7 by omega,
       show m + 7 - 1 = m + 6 by omega,
@@ -441,8 +363,7 @@ theorem recur : ∀ n : ℕ, 5 < n → (a n : ℤ) = 5 * a (n - 1) - 10 * a (n -
   rw [show m + 6 - 1 = m + 5 by omega, show m + 6 - 2 = m + 4 by omega, show m + 6 - 3 = m + 3 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 5 = m + 1 by omega]
   have h : (a (m + 6) : ℚ) = 5 * a (m + 5) - 10 * a (m + 4) + 10 * a (m + 3) - 5 * a (m + 2) + a (m + 1) := by
     rw [a_poly1 (m + 6) (by omega), a_poly1 (m + 5) (by omega), a_poly1 (m + 4) (by omega), a_poly1 (m + 3) (by omega), a_poly1 (m + 2) (by omega), a_poly1 (m + 1) (by omega)]
-    push_cast
-    ring
+    grind
   exact_mod_cast h
 
 /-- Barker's conjectures. -/

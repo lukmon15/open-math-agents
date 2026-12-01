@@ -182,8 +182,29 @@ def ssan(pid):
 
 
 def strip_comments(s):
+    # Outside comments, Lean reads «...» identifiers and "..." string literals before comment markers: `def «/-»`
+    # is a definition, not the start of a comment (1 Dec: that desync hid a sorry and a forged axiom line from this
+    # linter). Copy those tokens through verbatim so the text scanned here is the text Lean compiles.
     res, i, n, depth = [], 0, len(s), 0
     while i < n:
+        if depth == 0 and s[i] == "\u00ab":
+            j = s.find("\u00bb", i + 1)
+            if j < 0:
+                errors.append("unterminated \u00ab...\u00bb identifier")
+                return "".join(res)
+            res.append(s[i:j + 1])
+            i = j + 1
+            continue
+        if depth == 0 and s[i] == '"':
+            j = i + 1
+            while j < n and s[j] != '"':
+                j += 2 if s[j] == "\\" else 1
+            if j >= n:
+                errors.append("unterminated string literal")
+                return "".join(res)
+            res.append(s[i:j + 1])
+            i = j + 1
+            continue
         if depth == 0 and s.startswith("--", i):
             j = s.find("\n", i)
             i = n if j < 0 else j

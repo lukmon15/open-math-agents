@@ -1,31 +1,21 @@
 import OMAStatements.S_mo_182413
-import Mathlib
+
+open MvPolynomial
 
 theorem OMA.solution : type_of% @OMA.S_mo_182413.main := by
   intro n
-  refine ⟨(MvPolynomial.C 2 * MvPolynomial.X 0 * MvPolynomial.X 1) ^ n, ?_, ?_⟩
-  · refine (MvPolynomial.totalDegree_pow _ _).trans ?_
-    have h : (MvPolynomial.C (2 : ℤ) * MvPolynomial.X (0 : Fin 2) *
-        MvPolynomial.X 1).totalDegree ≤ 2 := by
-      refine (MvPolynomial.totalDegree_mul _ _).trans ?_
-      have h1 := MvPolynomial.totalDegree_mul (MvPolynomial.C (2 : ℤ)) (MvPolynomial.X (0 : Fin 2))
-      simp only [MvPolynomial.totalDegree_C, MvPolynomial.totalDegree_X, zero_add] at h1 ⊢
-      omega
-    calc n * _ ≤ n * 2 := Nat.mul_le_mul_left _ h
-      _ = 2 * n := mul_comm _ _
-  · have hv : MvPolynomial.aeval ![Real.cos (Real.pi / 8), Real.sin (Real.pi / 8)]
-        (MvPolynomial.C 2 * MvPolynomial.X 0 * MvPolynomial.X 1 : MvPolynomial (Fin 2) ℤ) =
-        2 * Real.cos (Real.pi / 8) * Real.sin (Real.pi / 8) := by
-      simp
-    have h2 : 2 * Real.cos (Real.pi / 8) * Real.sin (Real.pi / 8) = Real.sqrt 2 / 2 := by
-      have h := Real.sin_two_mul (Real.pi / 8)
-      rw [show 2 * (Real.pi / 8) = Real.pi / 4 by ring, Real.sin_pi_div_four] at h
-      linarith
-    have h3 : Real.sqrt (2 ^ n) = Real.sqrt 2 ^ n := by
-      rw [show (2 : ℝ) ^ n = (Real.sqrt 2 ^ n) ^ 2 by
-        rw [← pow_mul, mul_comm, pow_mul, Real.sq_sqrt (by norm_num)]]
-      exact Real.sqrt_sq (by positivity)
-    have hs : Real.sqrt 2 / 2 = 1 / Real.sqrt 2 := by
-      rw [div_eq_div_iff (by norm_num) (by positivity)]
-      nlinarith [Real.mul_self_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
-    rw [map_pow, hv, h2, h3, hs, one_div, inv_pow, one_div]
+  refine ⟨(X 0 ^ 2 - X 1 ^ 2) ^ n, ?_, ?_⟩
+  · have degreeSquare (i : Fin 2) : (X (R := ℤ) i ^ 2).totalDegree ≤ 2 := by
+      calc
+        _ ≤ 2 * (X (R := ℤ) i).totalDegree := totalDegree_pow _ _
+        _ = 2 := by rw [totalDegree_X, mul_one]
+    have baseDegree : (X 0 ^ 2 - X 1 ^ 2 : MvPolynomial (Fin 2) ℤ).totalDegree ≤ 2 :=
+      (totalDegree_sub _ _).trans (max_le (degreeSquare 0) (degreeSquare 1))
+    rw [Nat.mul_comm 2 n]
+    exact (totalDegree_pow _ _).trans (Nat.mul_le_mul_left n baseDegree)
+  · have rootPower : Real.sqrt ((2 : ℝ) ^ n) = Real.sqrt 2 ^ n := by
+      simpa only [Finset.prod_const, Finset.card_range] using
+        Real.sqrt_prod (Finset.range n) (x := fun _ => (2 : ℝ)) (fun _ _ => by norm_num)
+    simp only [map_pow, map_sub, aeval_X, Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [← Real.cos_two_mul', show 2 * (Real.pi / 8) = Real.pi / 4 by ring,
+      Real.cos_pi_div_four, Real.sqrt_div_self', div_pow, one_pow, rootPower]

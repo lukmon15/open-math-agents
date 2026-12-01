@@ -18,16 +18,9 @@ open OMA.S_oeis_a212652
 
 namespace OMA.A212652
 
-private lemma tri_step (k : ℕ) : tri (k + 1) = tri k + (k + 1) := by
-  rw [tri, Finset.sum_range_succ]
-  rfl
-
 private lemma interval_sum (k m : ℕ) (h : k ≤ m) :
     (∑ j ∈ Finset.Icc (k + 1) m, j) = tri m - tri k := by
-  have hi : Finset.Icc (k + 1) m = Finset.Ico (k + 1) (m + 1) := by
-    ext j
-    simp
-  rw [hi]
+  rw [← Finset.Ico_add_one_right_eq_Icc]
   have ht := Finset.sum_range_add_sum_Ico (fun j : ℕ => j) (Nat.succ_le_succ h)
   change tri k + (∑ j ∈ Finset.Ico (k + 1) (m + 1), j) = tri m at ht
   omega
@@ -35,7 +28,7 @@ private lemma interval_sum (k m : ℕ) (h : k ≤ m) :
 private lemma exists_endpoint (n : ℕ) (hn : 0 < n) : admissible n n := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   refine ⟨by omega, k, by omega, ?_⟩
-  rw [tri_step]
+  simp only [tri, Finset.sum_range_succ]
   omega
 
 private lemma raw_iff (n m : ℕ) (hn : 0 < n) : n ∈ rawRow m ↔ admissible n m := by
@@ -46,11 +39,7 @@ private lemma raw_iff (n m : ℕ) (hn : 0 < n) : n ∈ rawRow m ↔ admissible n
     have h := Finset.mem_Icc.mp hc
     exact ⟨by omega, m - c, Nat.sub_le _ _, hv.symm⟩
   · rintro ⟨_, k, hk, he⟩
-    have hlt : k < m := by
-      by_contra! hh
-      have hm : k = m := by omega
-      rw [hm, Nat.sub_self] at he
-      omega
+    have hlt := lt_of_le_of_ne hk (by rintro rfl; simp at he; omega)
     refine ⟨m - k, Finset.mem_Icc.mpr ⟨by omega, Nat.sub_le _ _⟩, ?_⟩
     simpa only [Nat.sub_sub_self hk] using he.symm
 
@@ -61,11 +50,7 @@ private lemma largest_iff (n m : ℕ) (hn : 0 < n) : m ∈ largestParts n ↔ ad
     rw [show l - 1 + 1 = l by omega] at he
     exact ⟨by omega, l - 1, by omega, hsum.symm.trans he⟩
   · rintro ⟨_, k, hk, he⟩
-    have hlt : k < m := by
-      by_contra! hh
-      have hm : k = m := by omega
-      rw [hm, Nat.sub_self] at he
-      omega
+    have hlt := lt_of_le_of_ne hk (by rintro rfl; simp at he; omega)
     exact ⟨k + 1, by omega, by omega, (interval_sum k m hk).trans he.symm⟩
 
 lemma both (n : ℕ) (hn : 0 < n) :

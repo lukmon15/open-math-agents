@@ -1,57 +1,42 @@
 import OMAStatements.S_oeis_a395235
 
-/-! Wouter van Doorn, arXiv:2605.06697, Section 3.2. -/
-
-namespace PowerfulPell
-
+/-!
+The first term of OEIS A395235 and Wouter van Doorn's Pell construction
+appear in section 3.2 of arXiv:2605.06697 and in @romechenko's proof
+for Left to Solve (PR #55279). The proof below uses the original seed
+and a direct cubic identity on all terms of the conjecture.
+-/
 open OMA.S_oeis_a395235
 
-/-- Multiplication by the Pell unit obtained from (8 + 3 √7)^7,
-expressed in the basis 1, √343. -/
-private def solutionPair : ℕ → ℕ × ℕ
-  | 0 => (11427, 617)
-  | n + 1 =>
-    let (x, y) := solutionPair n
-    (130576328 * x + 343 * 7050459 * y, 7050459 * x + 130576328 * y)
+private theorem powerful_times_square (s : ℕ) {n : ℕ} (hs : 0 < s) (hn : IsPowerful n) :
+    IsPowerful (n * s^2) := by
+  refine ⟨mul_pos hn.1 (by positivity), fun p hp hd => ?_⟩
+  rcases hp.dvd_mul.mp hd with h | h
+  · exact dvd_mul_of_dvd_left (hn.2 p hp h) _
+  · exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd (hp.dvd_of_dvd_pow h) 2) _
 
-private theorem norm_two (n : ℕ) :
-    (solutionPair n).1 ^ 2 = 343 * (solutionPair n).2 ^ 2 + 2 := by
-  induction n with
-  | zero => decide
-  | succ n ih =>
-    change (130576328 * (solutionPair n).1 + 343 * 7050459 * (solutionPair n).2) ^ 2 =
-      343 * (7050459 * (solutionPair n).1 + 130576328 * (solutionPair n).2) ^ 2 + 2
-    linear_combination ih
+private theorem seed : IsTerm 130576327 := by
+  refine ⟨?_, 11427, by decide, by decide⟩
+  apply powerful_times_square 617 (by decide) (n := 343)
+  refine ⟨by decide, fun f hf hd => ?_⟩
+  have h := hf.dvd_of_dvd_pow (show f ∣ (7:ℕ)^3 from hd)
+  have eq := (Nat.prime_dvd_prime_iff_eq hf (by decide : (7:ℕ).Prime)).mp h
+  exact eq ▸ (by decide : 7^2 ∣ (343:ℕ))
 
-private theorem pair_positive (n : ℕ) :
-    n + 2 ≤ (solutionPair n).1 ∧ 0 < (solutionPair n).2 := by
-  induction n with
-  | zero => decide
-  | succ n ih =>
-    change n + 1 + 2 ≤ 130576328 * (solutionPair n).1 + 343 * 7050459 * (solutionPair n).2 ∧
-      0 < 7050459 * (solutionPair n).1 + 130576328 * (solutionPair n).2
-    omega
+/-- If N is a term with N + 2 = k², then N(2N+3)² is a larger term. -/
+private theorem grow {n : ℕ} (h : IsTerm n) : ∃ m, IsTerm m ∧ n < m := by
+  rcases h with ⟨ha, k, hk, h⟩
+  have hc : k^2 = n+2 := by have := pow_le_pow_left₀ (by decide : (0:ℕ) ≤ 2) hk 2; omega
+  have cross : (k*(2*n+1))^2 = n*(2*n+3)^2 + 2 := by
+    rw [mul_pow, hc]
+    ring
+  refine ⟨n*(2*n+3)^2, ⟨powerful_times_square _ (by omega) ha, k*(2*n+1), ?_, by omega⟩, ?_⟩
+  · exact hk.trans (Nat.le_mul_of_pos_right k (by omega))
+  · exact lt_mul_of_one_lt_right (by exact ha.1) (by nlinarith [ha.1])
 
-private theorem powerful (n : ℕ) (hn : 0 < n) : IsPowerful (343 * n ^ 2) := by
-  refine ⟨by positivity, fun p hp hd => ?_⟩
-  rcases hp.dvd_mul.mp hd with hd | hd
-  · have h7 : p ∣ 7 := hp.dvd_of_dvd_pow (show p ∣ (7 : ℕ) ^ 3 from hd)
-    have he := (Nat.prime_dvd_prime_iff_eq hp (by decide : Nat.Prime 7)).mp h7
-    subst p
-    exact dvd_mul_of_dvd_left (by decide) _
-  · exact dvd_mul_of_dvd_right (pow_dvd_pow_of_dvd (hp.dvd_of_dvd_pow hd) 2) _
+theorem OMA.solution : type_of% @OMA.S_oeis_a395235.main := by
+  intro h
+  obtain ⟨a, ha, hmax⟩ := h.exists_maximal ⟨_, seed⟩
+  obtain ⟨b, hb, hlt⟩ := grow ha
+  exact hlt.not_ge (hmax hb hlt.le)
 
-theorem solution : type_of% @OMA.S_oeis_a395235.main := by
-  apply Set.infinite_of_forall_exists_gt
-  intro n
-  have hpos := pair_positive n
-  have hN := norm_two n
-  refine ⟨343 * (solutionPair n).2 ^ 2, ⟨powerful _ hpos.2, (solutionPair n).1, by omega, by omega⟩, ?_⟩
-  have h := Nat.mul_le_mul_left (solutionPair n).1 (show 2 ≤ (solutionPair n).1 by omega)
-  rw [mul_two, ← pow_two] at h
-  omega
-
-end PowerfulPell
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a395235.main :=
-  PowerfulPell.solution

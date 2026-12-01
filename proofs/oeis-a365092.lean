@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a365092
-import Mathlib
 
 namespace OMA.A365092Proof
 
@@ -51,17 +50,12 @@ theorem G_two_le {x : ℕ} (h : 2 ≤ G x) : 2 ≤ x := by
 theorem G_nine : 2 ^ 64 ≤ G 9 := by
   have h7 : G 7 = 512 := by decide
   rw [G_rec 9 (by norm_num), show 9 - 2 = 7 from rfl, h7]
-  exact Nat.pow_le_pow_right (by norm_num) (by norm_num)
+  omega
 
 theorem G_big {x n : ℕ} (hx : x ≤ 2 ^ 64) (hn : 9 ≤ n) : x ≤ G n :=
   le_trans hx (le_trans G_nine (G_mono hn))
 
-theorem G_two_pow (n : ℕ) : 2 ^ G n ≤ G (n + 2) := by
-  rcases Nat.lt_or_ge n 5 with h | h
-  · interval_cases n <;> decide
-  · have e : G (n + 2) = 2 ^ G n := by
-      rw [G_rec (n + 2) (by omega), show n + 2 - 2 = n by omega]
-    exact e.ge
+theorem G_two_pow (n : ℕ) : 2 ^ G n ≤ G (n + 2) := by (fun_induction G) <;> grind [= G]
 
 theorem G_double (n : ℕ) (hn : 4 ≤ n) : 2 * G n ≤ G (n + 1) := by
   rcases Nat.lt_or_ge n 7 with h | h
@@ -87,12 +81,9 @@ theorem natMulLePow (x y : ℕ) (hx : 2 ≤ x) (hy : 1 ≤ y) : x * y ≤ x ^ y 
   | zero => omega
   | succ y ih =>
     rcases Nat.eq_zero_or_pos y with h0 | h0
-    · subst h0
-      simp
+    · aesop
     · have ih' := ih h0
-      have h1 : x ≤ x ^ y := by
-        calc x = x ^ 1 := (pow_one x).symm
-          _ ≤ x ^ y := Nat.pow_le_pow_right (by omega) h0
+      have h1 : x ≤ x ^ y := by nlinarith
       have h2 : 2 * x ^ y ≤ x * x ^ y := Nat.mul_le_mul hx (le_refl _)
       have h3 : x ^ y * x = x * x ^ y := Nat.mul_comm _ _
       rw [Nat.pow_succ, mul_add, mul_one]
@@ -164,9 +155,7 @@ theorem tower_le : ∀ l : List ℕ, (∀ x ∈ l, 0 < x) → l ≠ [] → tower
       have hx : 0 < x := hpos x (List.mem_cons.2 (Or.inl rfl))
       have hy : 0 < y := hpos y (List.mem_cons.2 (Or.inr (List.mem_cons.2 (Or.inl rfl))))
       have ih := tower_le (y :: l) (fun z hz => hpos z (List.mem_cons.2 (Or.inr hz))) (by simp)
-      have hs : 1 ≤ (y :: l).sum := by
-        show 1 ≤ y + l.sum
-        omega
+      have hs : 1 ≤ (y :: l).sum := by grind
       show x ^ tower (y :: l) ≤ G (x + (y :: l).sum)
       calc x ^ tower (y :: l) ≤ x ^ G (y :: l).sum := Nat.pow_le_pow_right hx ih
         _ ≤ G (x + (y :: l).sum) := pow_G_le x _ hx hs
@@ -195,12 +184,8 @@ theorem wit_spec : ∀ k, 1 ≤ k → (wit k).sum = k ∧ (∀ x ∈ wit k, 0 < 
       have eG : G (m + 7) = 2 ^ G (m + 5) := rfl
       rw [ew, eG]
       refine ⟨?_, ?_, ?_⟩
-      · show 2 + (wit (m + 5)).sum = m + 7
-        omega
-      · intro x hx
-        rcases List.mem_cons.1 hx with h | h
-        · omega
-        · exact h2 x h
+      · grind
+      · grind
       · show 2 ^ tower (wit (m + 5)) = 2 ^ G (m + 5)
         rw [h3]
 
@@ -209,11 +194,7 @@ theorem A001144_eq (k : ℕ) (hk : 1 ≤ k) : A001144 k = G k := by
   · show Finset.univ.sup (fun c : Composition k => tower c.blocks) ≤ G k
     apply Finset.sup_le
     intro c _
-    have hne : c.blocks ≠ [] := by
-      intro h
-      have hs := c.blocks_sum
-      rw [h, List.sum_nil] at hs
-      omega
+    have hne : c.blocks ≠ [] := by aesop
     have := tower_le c.blocks (fun x hx => c.blocks_pos hx) hne
     rwa [c.blocks_sum] at this
   · obtain ⟨h1, h2, h3⟩ := wit_spec k hk
@@ -224,18 +205,11 @@ theorem A001144_eq (k : ℕ) (hk : 1 ≤ k) : A001144 k = G k := by
 
 /-! ## Facts about `A365092` -/
 
-theorem f_le_one {n : ℕ} (h : n ≤ 1) : A365092 n = 0 := by
-  rw [A365092, dif_pos h]
+theorem f_le_one {n : ℕ} (h : n ≤ 1) : A365092 n = 0 := by grind [A365092]
 
-theorem f_two : A365092 2 = 2 := by
-  rw [A365092]
-  split_ifs <;> omega
+theorem f_two : A365092 2 = 2 := by simp [A365092]
 
-theorem f_prime {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) : A365092 p = A365092 (p - 1) + 1 := by
-  have h3 := hp.two_le
-  conv_lhs => rw [A365092]
-  split_ifs <;>
-    omega
+theorem f_prime {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) : A365092 p = A365092 (p - 1) + 1 := by grind only [A365092.eq_def, Nat.prime_def]
 
 theorem f_composite {n : ℕ} (h2 : 2 ≤ n) (hp : ¬ n.Prime) :
     A365092 n = ∑ q ∈ n.primeFactors, (A365092 q + A365092 (n.factorization q)) := by
@@ -283,8 +257,7 @@ theorem f_pow (p e : ℕ) (hp : p.Prime) (he : e ≠ 0) : A365092 (p ^ e) = A365
 theorem f_three : A365092 3 = 3 := by
   rw [f_prime Nat.prime_three (by norm_num)]
   have := f_two
-  show A365092 2 + 1 = 3
-  omega
+  grind
 
 /-- `a (G k) = k` for `k ≥ 2`. -/
 theorem f_G : ∀ k, 2 ≤ k → A365092 (G k) = k := by
@@ -328,22 +301,18 @@ theorem f_bound : ∀ n, 2 ≤ n → n ≤ G (A365092 n) := by
         omega
     · have hn0 : n ≠ 0 := by omega
       obtain ⟨p, hpdef⟩ : ∃ p, p = n.minFac := ⟨_, rfl⟩
-      have hpp : p.Prime := by rw [hpdef]; exact Nat.minFac_prime (by omega)
+      have hpp : p.Prime := by aesop
       have hpdvd : p ∣ n := by rw [hpdef]; exact Nat.minFac_dvd n
       obtain ⟨e, hedef⟩ : ∃ e, e = n.factorization p := ⟨_, rfl⟩
       have he : 1 ≤ e := by rw [hedef]; exact hpp.factorization_pos_of_dvd hn0 hpdvd
       have hen : e < n := by rw [hedef]; exact Nat.factorization_lt p hn0
       obtain ⟨m, hmdef⟩ : ∃ m, m = n / p ^ e := ⟨_, rfl⟩
-      have hsplit : p ^ e * m = n := by
-        rw [hmdef, hedef]; exact Nat.ordProj_mul_ordCompl_eq_self n p
+      have hsplit : p ^ e * m = n := by simp [hmdef, hedef, Nat.ordProj_mul_ordCompl_eq_self]
       have hcop : Nat.Coprime (p ^ e) m := by
         rw [hmdef, hedef]; exact Nat.Coprime.pow_left _ (Nat.coprime_ordCompl hpp hn0)
       have hpe2 : 2 ≤ p ^ e :=
         le_trans hpp.two_le (le_trans (le_of_eq (pow_one p).symm) (Nat.pow_le_pow_right hpp.pos he))
-      have hm0 : m ≠ 0 := by
-        rintro rfl
-        rw [mul_zero] at hsplit
-        omega
+      have hm0 : m ≠ 0 := by grind
       rcases Nat.lt_or_ge m 2 with hm | hm
       · have hm1 : m = 1 := by omega
         rw [hm1, mul_one] at hsplit
@@ -351,16 +320,8 @@ theorem f_bound : ∀ n, 2 ≤ n → n ≤ G (A365092 n) := by
           by_contra hcon
           have he1 : e = 1 := by omega
           rw [he1, pow_one] at hsplit
-          rw [← hsplit] at hp
-          exact hp hpp
-        have hpn : p < n := by
-          rw [← hsplit]
-          have h22 := hpp.two_le
-          calc p < p ^ 2 := by
-                have := Nat.mul_le_mul (le_refl p) h22
-                rw [pow_two]
-                omega
-            _ ≤ p ^ e := Nat.pow_le_pow_right hpp.pos he2
+          grind
+        have hpn : p < n := by grind only [Nat.not_prime_iff_minFac_lt]
         rw [← hsplit, f_pow p e hpp (by omega)]
         have h1 := ih p hpn hpp.two_le
         have h2 := ih e hen he2

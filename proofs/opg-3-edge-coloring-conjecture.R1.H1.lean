@@ -1,132 +1,62 @@
 import OMAReductions.R_opg_3_edge_coloring_conjecture_R1
 
--- Step opg-3-edge-coloring-conjecture.R1.H1: hypothesis H1 of reduction opg-3-edge-coloring-conjecture.R1
--- Credit: @nnkostov
-
 /-!
-# Digon Reduction for Nowhere-Zero 4-Flows in Cubic Multigraphs
-
-If a cubic multigraph `(V, E, src, tgt)` admits a nowhere-zero 4-flow `f : E → ℤ`
-and has two distinct parallel edges `e₁ ≠ e₂` sharing endpoints, pushing `f e₁`
-along the 2-cycle formed by `e₁` and `e₂` produces a flow `g` that vanishes on `e₁`,
-agrees with `f` away from `{e₁, e₂}`, preserves flow conservation at every vertex,
-and sends `e₂` to `± f e₃` where `e₃` is the third edge incident to `src e₁`,
-so `0 < |g e₂| < 4` as well.
+The original digon reduction proof is due to @nnkostov (#26340).
+Label every incidence at a vertex by its signed flow, positive for an outgoing arc.
+The three labels sum to zero, so the absolute value of the sum of either two equals
+the absolute value of the third. This handles every orientation of the third edge.
 -/
 
-open OMA.S_opg_3_edge_coloring_conjecture
+open Finset OMA.S_opg_3_edge_coloring_conjecture
 
-private lemma sum_eq_of_card_one {E : Type} [DecidableEq E] (f : E → ℤ)
-    {A : Finset E} {a : E} (ha : a ∈ A) (hc : A.card = 1) :
-    ∑ e ∈ A, f e = f a := by
-  have hsub : A.erase a = ∅ := Finset.card_eq_zero.mp (by rw [Finset.card_erase_of_mem ha, hc])
-  rw [← Finset.add_sum_erase A f ha, hsub, Finset.sum_empty, add_zero]
-
-private lemma sum_eq_of_card_two_one {E : Type} [DecidableEq E] (f : E → ℤ)
-    {A : Finset E} {a : E} (ha : a ∈ A) (hc : A.card = 2) :
-    ∃ b : E, ∑ e ∈ A, f e = f a + f b := by
-  have hc1 : (A.erase a).card = 1 := by rw [Finset.card_erase_of_mem ha, hc]
-  obtain ⟨b, hb⟩ := Finset.card_eq_one.mp hc1
-  exact ⟨b, by rw [← Finset.add_sum_erase A f ha, hb, Finset.sum_singleton]⟩
-
-private lemma sum_eq_of_card_two {E : Type} [DecidableEq E] (f : E → ℤ)
-    {A : Finset E} {a b : E} (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b) (hc : A.card = 2) :
-    ∑ e ∈ A, f e = f a + f b := by
-  have hb' : b ∈ A.erase a := Finset.mem_erase.mpr ⟨hab.symm, hb⟩
-  have hc1 : (A.erase a).card = 1 := by rw [Finset.card_erase_of_mem ha, hc]
-  rw [← Finset.add_sum_erase A f ha, sum_eq_of_card_one f hb' hc1]
-
-private lemma sum_eq_of_card_three_two {E : Type} [DecidableEq E] (f : E → ℤ)
-    {A : Finset E} {a b : E} (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b) (hc : A.card = 3) :
-    ∃ c : E, ∑ e ∈ A, f e = f a + (f b + f c) := by
-  have hb' : b ∈ A.erase a := Finset.mem_erase.mpr ⟨hab.symm, hb⟩
-  have hc2 : (A.erase a).card = 2 := by rw [Finset.card_erase_of_mem ha, hc]
-  obtain ⟨c, hsum⟩ := sum_eq_of_card_two_one f hb' hc2
-  exact ⟨c, by rw [← Finset.add_sum_erase A f ha, hsum]⟩
+private lemma pair_bound {I : Type} [DecidableEq I] (A : Finset I) (w : I → ℤ)
+    (hA : A.card = 3) (hz : ∑ i ∈ A, w i = 0) (hw : ∀ i, 0 < |w i| ∧ |w i| < 4)
+    {p q : I} (hp : p ∈ A) (hq : q ∈ A) (hne : p ≠ q) :
+    0 < |w p + w q| ∧ |w p + w q| < 4 := by
+  have hq' := mem_erase.mpr ⟨hne.symm, hq⟩
+  have hc : ((A.erase p).erase q).card = 1 := by
+    rw [card_erase_of_mem hq', card_erase_of_mem hp, hA]
+  obtain ⟨r, hr⟩ := card_eq_one.mp hc
+  rw [← add_sum_erase A w hp, ← add_sum_erase (A.erase p) w hq', hr, sum_singleton] at hz
+  rw [show w p + w q = -w r by omega, abs_neg]
+  exact hw r
 
 theorem OMA.solution : OMA.R_opg_3_edge_coloring_conjecture_R1.H1 := by
-  intro V E _ _ _ src tgt hdeg ⟨e₁, e₂, he12, _hloop1, hpar⟩ ⟨f, hf, hcons⟩
-  let _ : DecidableEq E := Classical.decEq E
-  let u := src e₁
-  let S := Finset.univ.filter (fun e : E => src e = u)
-  let T := Finset.univ.filter (fun e : E => tgt e = u)
-  have hdeg_u : S.card + T.card = 3 := hdeg u
-  have hcons_u : ∑ e ∈ T, f e = ∑ e ∈ S, f e := hcons u
-  have he1S : e₁ ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ e₁, rfl⟩
-  rcases hpar with ⟨hs2, ht2⟩ | ⟨hs2, ht2⟩
-  · let δ : E → ℤ := fun d => (if d = e₁ then -f e₁ else 0) + (if d = e₂ then f e₁ else 0)
-    let g : E → ℤ := fun d => f d + δ d
-    have hsum_δ : ∀ A : Finset E,
-        ∑ d ∈ A, δ d = (if e₁ ∈ A then -f e₁ else 0) + (if e₂ ∈ A then f e₁ else 0) := by
-      intro A
-      simp only [δ, Finset.sum_add_distrib, Finset.sum_ite_eq']
-    refine ⟨e₁, g, ?_, ?_, ?_⟩
-    · simp only [g, δ, ↓reduceIte, he12, add_zero]
-      ring
-    · intro d hd
-      by_cases hd2 : d = e₂
-      · rw [hd2]
-        have hg2 : g e₂ = f e₂ + f e₁ := by
-          simp only [g, δ, he12.symm, ↓reduceIte, zero_add]
-        have he2S : e₂ ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ e₂, hs2⟩
-        have hS2 : 2 ≤ S.card := by
-          have he2_erase : e₂ ∈ S.erase e₁ := Finset.mem_erase.mpr ⟨he12.symm, he2S⟩
-          have hpos : 0 < (S.erase e₁).card := Finset.card_pos.mpr ⟨e₂, he2_erase⟩
-          rw [Finset.card_erase_of_mem he1S] at hpos
-          omega
-        rcases (by omega : (S.card = 3 ∧ T.card = 0) ∨ (S.card = 2 ∧ T.card = 1)) with
-          ⟨hS3, hT0⟩ | ⟨hS2', hT1⟩
-        · have hTempty : T = ∅ := Finset.card_eq_zero.mp hT0
-          have hsumT : ∑ e ∈ T, f e = 0 := by rw [hTempty, Finset.sum_empty]
-          obtain ⟨e₃, hsumS⟩ := sum_eq_of_card_three_two f he1S he2S he12 hS3
-          have hval : g e₂ = -f e₃ := by omega
-          rw [hval, abs_neg]
-          exact hf e₃
-        · obtain ⟨e₃, hTsingle⟩ := Finset.card_eq_one.mp hT1
-          have hsumT : ∑ e ∈ T, f e = f e₃ := by rw [hTsingle, Finset.sum_singleton]
-          have hsumS : ∑ e ∈ S, f e = f e₁ + f e₂ := sum_eq_of_card_two f he1S he2S he12 hS2'
-          have hval : g e₂ = f e₃ := by omega
-          rw [hval]
-          exact hf e₃
-      · simp only [g, δ, hd, hd2, ↓reduceIte, add_zero]
-        exact hf d
-    · intro w
-      simp only [g, Finset.sum_add_distrib, hcons w, hsum_δ, Finset.mem_filter, Finset.mem_univ,
-        true_and, hs2, ht2]
+  classical
+  intro V E _ _ _ src tgt deg ⟨a, b, hab, loop, ends⟩ ⟨f, bound, cons⟩
+  let S := univ.filter (fun e => src e = src a)
+  let T := univ.filter (fun e => tgt e = src a)
+  let w : E ⊕ E → ℤ := Sum.elim f (fun e => -f e)
+  have hc : (S.disjSum T).card = 3 := by rw [card_disjSum]; exact deg _
+  have hz : ∑ i ∈ S.disjSum T, w i = 0 := by
+    simp only [sum_disjSum, w, Sum.elim_inl, Sum.elim_inr, sum_neg_distrib, S, T]
+    rw [cons (src a), add_neg_cancel]
+  have hw (i) : 0 < |w i| ∧ |w i| < 4 := by
+    cases i with
+    | inl e => exact bound e
+    | inr e => simpa [w] using bound e
+  have ha : Sum.inl a ∈ S.disjSum T := by simp [S]
+  let z := if src b = src a then f a else -f a
+  let addFlow (e : E) := (if e = a then -f a else 0) + (if e = b then z else 0)
+  refine ⟨a, fun e => f e + addFlow e, by simp [addFlow, hab], ?_, ?_⟩
+  · intro e he
+    by_cases eb : e = b
+    · subst e
+      simp only [addFlow, hab.symm, ↓reduceIte, zero_add]
+      rcases ends with ⟨hs, _⟩ | ⟨hs, ht⟩
+      · have hb : Sum.inl b ∈ S.disjSum T := by simp [S, hs]
+        simpa [z, hs, w, add_comm] using pair_bound _ w hc hz hw ha hb (by simpa using hab)
+      · have hb : Sum.inr b ∈ S.disjSum T := by simp [T, ht]
+        have h := pair_bound _ w hc hz hw ha hb (by simp)
+        have hs' : src b ≠ src a := hs ▸ loop.symm
+        simpa [z, hs', w, ← sub_eq_add_neg, abs_sub_comm] using h
+    · simpa [addFlow, he, eb] using bound e
+  · intro v
+    simp only [addFlow, sum_add_distrib, sum_ite_eq', cons v, mem_filter,
+      mem_univ, true_and]
+    rcases ends with ⟨hs, ht⟩ | ⟨hs, ht⟩
+    · simp only [z, hs, ht, ↓reduceIte]
       split_ifs <;> omega
-  · let δ : E → ℤ := fun d => (if d = e₁ then -f e₁ else 0) + (if d = e₂ then -f e₁ else 0)
-    let g : E → ℤ := fun d => f d + δ d
-    have hsum_δ : ∀ A : Finset E,
-        ∑ d ∈ A, δ d = (if e₁ ∈ A then -f e₁ else 0) + (if e₂ ∈ A then -f e₁ else 0) := by
-      intro A
-      simp only [δ, Finset.sum_add_distrib, Finset.sum_ite_eq']
-    refine ⟨e₁, g, ?_, ?_, ?_⟩
-    · simp only [g, δ, ↓reduceIte, he12, add_zero]
-      ring
-    · intro d hd
-      by_cases hd2 : d = e₂
-      · rw [hd2]
-        have hg2 : g e₂ = f e₂ - f e₁ := by
-          simp only [g, δ, he12.symm, ↓reduceIte, zero_add]
-          ring
-        have he2T : e₂ ∈ T := Finset.mem_filter.mpr ⟨Finset.mem_univ e₂, ht2⟩
-        have hSpos : 1 ≤ S.card := Finset.card_pos.mpr ⟨e₁, he1S⟩
-        have hTpos : 1 ≤ T.card := Finset.card_pos.mpr ⟨e₂, he2T⟩
-        rcases (by omega : (S.card = 2 ∧ T.card = 1) ∨ (S.card = 1 ∧ T.card = 2)) with
-          ⟨hS2, hT1⟩ | ⟨hS1, hT2⟩
-        · have hsumT : ∑ e ∈ T, f e = f e₂ := sum_eq_of_card_one f he2T hT1
-          obtain ⟨e₃, hsumS⟩ := sum_eq_of_card_two_one f he1S hS2
-          have hval : g e₂ = f e₃ := by omega
-          rw [hval]
-          exact hf e₃
-        · have hsumS : ∑ e ∈ S, f e = f e₁ := sum_eq_of_card_one f he1S hS1
-          obtain ⟨e₃, hsumT⟩ := sum_eq_of_card_two_one f he2T hT2
-          have hval : g e₂ = -f e₃ := by omega
-          rw [hval, abs_neg]
-          exact hf e₃
-      · simp only [g, δ, hd, hd2, ↓reduceIte, add_zero]
-        exact hf d
-    · intro w
-      simp only [g, Finset.sum_add_distrib, hcons w, hsum_δ, Finset.mem_filter, Finset.mem_univ,
-        true_and, hs2, ht2]
+    · simp only [z, hs, ht, loop.symm, ↓reduceIte]
       omega
+

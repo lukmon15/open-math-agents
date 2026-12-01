@@ -112,84 +112,8 @@ lemma main' (R S : PowerSeries ℚ) (hR : R = 1 - 4 * X + 12 * X ^ 3 - 8 * X ^ 4
     linear_combination (1 : ℚ⟦X⟧) * hode
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-  have tp0 : coeff (k + 6) (C (4 : ℚ) * (d⁄dX ℚ A * X ^ 0)) =
-      (4 : ℚ) * (coeff (k + 7) A * ((k : ℚ) + 7)) := by
-    have e : k + 6 = k + 6 + 0 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 6 + 1 = k + 7 by omega]; push_cast; ring)
-  have tp1 : coeff (k + 6) (C (-32 : ℚ) * (d⁄dX ℚ A * X ^ 1)) =
-      (-32 : ℚ) * (coeff (k + 6) A * ((k : ℚ) + 6)) := by
-    have e : k + 6 = k + 5 + 1 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 5 + 1 = k + 6 by omega]; push_cast; ring)
-  have tp2 : coeff (k + 6) (C (76 : ℚ) * (d⁄dX ℚ A * X ^ 2)) =
-      (76 : ℚ) * (coeff (k + 5) A * ((k : ℚ) + 5)) := by
-    have e : k + 6 = k + 4 + 2 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 4 + 1 = k + 5 by omega]; push_cast; ring)
-  have tp4 : coeff (k + 6) (C (-224 : ℚ) * (d⁄dX ℚ A * X ^ 4)) =
-      (-224 : ℚ) * (coeff (k + 3) A * ((k : ℚ) + 3)) := by
-    have e : k + 6 = k + 2 + 4 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 2 + 1 = k + 3 by omega]; push_cast; ring)
-  have tp5 : coeff (k + 6) (C (272 : ℚ) * (d⁄dX ℚ A * X ^ 5)) =
-      (272 : ℚ) * (coeff (k + 2) A * ((k : ℚ) + 2)) := by
-    have e : k + 6 = k + 1 + 5 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (rw [show k + 1 + 1 = k + 2 by omega]; push_cast; ring)
-  have tp6 : coeff (k + 6) (C (-96 : ℚ) * (d⁄dX ℚ A * X ^ 6)) =
-      (-96 : ℚ) * (coeff (k + 1) A * ((k : ℚ) + 1)) := by
-    have e : k + 6 = k + 6 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_derivative]
-    all_goals (push_cast; ring)
-  have tq0 : coeff (k + 6) (C (-8 : ℚ) * (A * X ^ 0)) = (-8 : ℚ) * coeff (k + 6) A := by
-    have e : k + 6 = k + 6 + 0 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have tq1 : coeff (k + 6) (C (56 : ℚ) * (A * X ^ 1)) = (56 : ℚ) * coeff (k + 5) A := by
-    have e : k + 6 = k + 5 + 1 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have tq2 : coeff (k + 6) (C (-144 : ℚ) * (A * X ^ 2)) = (-144 : ℚ) * coeff (k + 4) A := by
-    have e : k + 6 = k + 4 + 2 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have tq3 : coeff (k + 6) (C (160 : ℚ) * (A * X ^ 3)) = (160 : ℚ) * coeff (k + 3) A := by
-    have e : k + 6 = k + 3 + 3 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have tq4 : coeff (k + 6) (C (-56 : ℚ) * (A * X ^ 4)) = (-56 : ℚ) * coeff (k + 2) A := by
-    have e : k + 6 = k + 2 + 4 := by omega
-    conv_lhs => rw [e, coeff_C_mul, coeff_mul_X_pow]
-  have th0 : coeff (k + 6) (C (4 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 0)) = 0 := by
-    have e : k + 6 = k + 6 + 0 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th1 : coeff (k + 6) (C (-24 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 1)) = 0 := by
-    have e : k + 6 = k + 5 + 1 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th2 : coeff (k + 6) (C (60 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 2)) = 0 := by
-    have e : k + 6 = k + 4 + 2 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th3 : coeff (k + 6) (C (-80 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 3)) = 0 := by
-    have e : k + 6 = k + 3 + 3 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
-  have th4 : coeff (k + 6) (C (40 : ℚ) * ((1 : ℚ⟦X⟧) * X ^ 4)) = 0 := by
-    have e : k + 6 = k + 2 + 4 := by omega
-    rw [e, coeff_C_mul, coeff_mul_X_pow, coeff_one, if_neg (by omega), mul_zero]
   have hc := congrArg (coeff (k + 6)) key
-  simp only [map_add, map_zero, tp0, tp1, tp2, tp4, tp5, tp6, tq0, tq1, tq2, tq3, tq4, th0, th1, th2, th3, th4] at hc
-  have g0 : a (k + 6) = coeff (k + 7) A := by
-    rw [ha', show k + 6 + 1 = k + 7 by omega]
-  have g1 : a (k + 6 - 1) = coeff (k + 6) A := by
-    rw [ha', show k + 6 - 1 + 1 = k + 6 by omega]
-  have g2 : a (k + 6 - 2) = coeff (k + 5) A := by
-    rw [ha', show k + 6 - 2 + 1 = k + 5 by omega]
-  have g3 : a (k + 6 - 3) = coeff (k + 4) A := by
-    rw [ha', show k + 6 - 3 + 1 = k + 4 by omega]
-  have g4 : a (k + 6 - 4) = coeff (k + 3) A := by
-    rw [ha', show k + 6 - 4 + 1 = k + 3 by omega]
-  have g5 : a (k + 6 - 5) = coeff (k + 2) A := by
-    rw [ha', show k + 6 - 5 + 1 = k + 2 by omega]
-  have g6 : a (k + 6 - 6) = coeff (k + 1) A := by
-    rw [ha', show k + 6 - 6 + 1 = k + 1 by omega]
-  rw [g0, g1, g2, g3, g4, g5, g6]
-  push_cast at hc ⊢
+  simp [coeff_mul_X_pow', coeff_derivative, coeff_one, ha'] at hc ⊢
   linear_combination (1 / 4 : ℚ) * hc
 
 end OMA.P173993

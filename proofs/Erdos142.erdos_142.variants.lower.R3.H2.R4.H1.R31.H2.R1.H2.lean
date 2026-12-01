@@ -1,5 +1,6 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H1_R31_H2_R1
 import Mathlib
+open Real
 
 /-!
 # Summability of exp(-c (log b^j)^ε)
@@ -15,28 +16,28 @@ which is summable.
 open Asymptotics in
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H1_R31_H2_R1.H2 := by
   intro b c ε hb hc hε
-  have hlb : 0 < Real.log b := Real.log_pos hb
-  have ha : 0 < c * (Real.log b) ^ ε := mul_pos hc (Real.rpow_pos_of_pos hlb ε)
+  have hlb : 0 < log b := log_pos hb
+  have ha : 0 < c * (log b) ^ ε := mul_pos hc (rpow_pos_of_pos hlb ε)
   have hlo := (isLittleO_log_rpow_atTop hε).bound (half_pos ha)
   have hev : ∀ᶠ j : ℕ in Filter.atTop,
-      ‖Real.log (j : ℝ)‖ ≤ c * (Real.log b) ^ ε / 2 * ‖(j : ℝ) ^ ε‖ :=
+      ‖log (j : ℝ)‖ ≤ c * (log b) ^ ε / 2 * ‖(j : ℝ) ^ ε‖ :=
     tendsto_natCast_atTop_atTop.eventually hlo
   have hs : Summable (fun j : ℕ => (((j : ℝ)) ^ 2)⁻¹) :=
-    Real.summable_nat_pow_inv.mpr (by norm_num)
+    summable_nat_pow_inv.mpr (by norm_num)
   refine Summable.of_norm_bounded_eventually_nat hs ?_
   filter_upwards [hev, Filter.eventually_ge_atTop 1] with j hj h1
   have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast h1
   have hj0 : (0 : ℝ) < j := lt_of_lt_of_le one_pos hj1
-  rw [Real.norm_of_nonneg (Real.exp_pos _).le]
-  have hlogj : 0 ≤ Real.log (j : ℝ) := Real.log_nonneg hj1
-  rw [Real.norm_of_nonneg hlogj, Real.norm_of_nonneg (Real.rpow_nonneg hj0.le ε)] at hj
-  have e1 : Real.log (b ^ j) = (j : ℝ) * Real.log b := Real.log_pow b j
-  have e2 : ((j : ℝ) * Real.log b) ^ ε = (j : ℝ) ^ ε * (Real.log b) ^ ε :=
-    Real.mul_rpow hj0.le hlb.le
-  have e4 : Real.log ((j : ℝ) ^ 2) = 2 * Real.log (j : ℝ) := by
-    rw [Real.log_pow]; norm_num
-  have e3 : (((j : ℝ)) ^ 2)⁻¹ = Real.exp (-(2 * Real.log (j : ℝ))) := by
-    rw [← e4, Real.exp_neg, Real.exp_log (by positivity)]
+  rw [norm_of_nonneg (exp_pos _).le]
+  have hlogj : 0 ≤ log (j : ℝ) := log_nonneg hj1
+  rw [norm_of_nonneg hlogj, norm_of_nonneg (rpow_nonneg hj0.le ε)] at hj
+  have e1 : log (b ^ j) = (j : ℝ) * log b := log_pow b j
+  have e2 : ((j : ℝ) * log b) ^ ε = (j : ℝ) ^ ε * (log b) ^ ε :=
+    mul_rpow hj0.le hlb.le
+  have e4 : log ((j : ℝ) ^ 2) = 2 * log (j : ℝ) := by
+    rw [log_pow]; norm_num
+  have e3 : (((j : ℝ)) ^ 2)⁻¹ = exp (-(2 * log (j : ℝ))) := by
+    rw [← e4, exp_neg, exp_log (by positivity)]
   rw [e1, e2, e3]
-  apply Real.exp_le_exp.mpr
+  apply exp_le_exp.mpr
   linarith

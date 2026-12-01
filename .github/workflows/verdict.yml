@@ -14,7 +14,8 @@ permissions:
 jobs:
   credit:
     # A merged proof is the canonical acceptance: tell the site.
-    if: github.event_name == 'pull_request_target' && github.event.pull_request.merged == true
+    # 1 Dec: merges made by the merger's App token started one runner job each (a quarter of the fleet): bots skipped.
+    if: github.event_name == 'pull_request_target' && github.event.pull_request.merged == true && github.event.pull_request.merged_by.type != 'Bot'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

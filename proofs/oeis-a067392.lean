@@ -12,56 +12,42 @@ congruent to two modulo four leaves only finitely many cases.
 namespace A067392Proof
 open OMA.S_oeis_a067392 Finset
 
-/-- Reflect the reduced residues by k ↦ n-k, then sum over their complement. -/
+/-- Reflect the noncoprime terms in `0, …, n`; the extra term at zero contributes nothing. -/
 private theorem twice_a (n : ℕ) (hn : 2 ≤ n) : 2 * a n = n * (n + 1 - n.totient) := by
-  let S := (range n).filter (n.Coprime ·)
-  have memS (k : ℕ) : k ∈ S ↔ k < n ∧ n.Coprime k := by simp [S]
-  have refl_mem (k : ℕ) (hk : k ∈ S) : n - k ∈ S := by
-    obtain ⟨hlt, hc⟩ := (memS k).mp hk
-    have hpos : k ≠ 0 := by
-      rintro rfl
-      have : n = 1 := by simpa using hc
-      omega
-    exact (memS _).mpr ⟨by omega, (Nat.coprime_self_sub_right hlt.le).mpr hc⟩
-  have refl_refl (k : ℕ) (hk : k ∈ S) : n - (n - k) = k := by
-    have := (memS k).mp hk
-    omega
-  have reflect : (∑ k ∈ S, (n - k)) = ∑ k ∈ S, k :=
-    sum_nbij' (n - ·) (n - ·) refl_mem refl_mem refl_refl refl_refl (by intros; rfl)
-  have reduced : 2 * (∑ k ∈ S, k) = n * n.totient := by
-    calc
-      _ = (∑ k ∈ S, k) + ∑ k ∈ S, (n-k) := by rw [reflect]; omega
-      _ = ∑ k ∈ S, (k+(n-k)) := sum_add_distrib.symm
-      _ = ∑ _k ∈ S, n := sum_congr rfl fun k hk => by have := (memS k).mp hk; omega
-      _ = n * n.totient := by simp [Nat.totient_eq_card_coprime, S, mul_comm]
-  have hS : (range (n+1)).filter (n.Coprime ·) = S := by
-    ext k
-    simp only [S, mem_filter, mem_range]
-    by_cases hk : k = n
-    · subst k
-      simp [show n ≠ 1 by omega]
-    · rw [show k < n + 1 ↔ k < n by omega]
-  have hpred (k : ℕ) : (¬ n.Coprime k) ↔ 1 < n.gcd k := by
-    change n.gcd k ≠ 1 ↔ 1 < n.gcd k
+  let S := (range (n+1)).filter fun k => 1 < n.gcd k
+  have leN k (hk : k ∈ S) : k ≤ n := Nat.le_of_lt_succ (mem_range.mp (mem_filter.mp hk).1)
+  have flip k (hk : k ∈ S) : n-k ∈ S := by
+    refine mem_filter.mpr ⟨mem_range.mpr (by omega), ?_⟩
+    simpa only [Nat.gcd_self_sub_right (leN k hk)] using (mem_filter.mp hk).2
+  have invol k (hk : k ∈ S) : n-(n-k)=k := Nat.sub_sub_self (leN k hk)
+  have mirror : (∑ k ∈ S, (n-k)) = ∑ k ∈ S, k :=
+    sum_nbij' (n-·) (n-·) flip flip invol invol (by intros; rfl)
+  have hpred (k : ℕ) : (¬ 1 < n.gcd k) ↔ n.Coprime k := by
+    unfold Nat.Coprime
     have := Nat.gcd_pos_of_pos_left k (by omega : 0 < n)
     omega
-  have hcomp : (∑ k ∈ (range (n+1)).filter (fun k => ¬ n.Coprime k), k) = a n := by
-    simp_rw [hpred]
-    symm
+  have hcard : S.card = n+1-n.totient := by
+    have h := (range (n+1)).card_filter_add_card_filter_not (fun k => 1 < n.gcd k)
+    have hc : ((range (n+1)).filter (n.Coprime ·)).card = n.totient := by
+      rw [range_add_one, filter_insert]
+      simp [show n ≠ 1 by omega, Nat.totient_eq_card_coprime]
+    simp_rw [hpred, hc, card_range] at h
+    change S.card + n.totient = n+1 at h
+    omega
+  have hsum : a n = ∑ k ∈ S, k := by
     unfold a
     apply sum_subset
     · intro k hk
-      simp only [mem_filter, mem_Icc, mem_range] at hk ⊢
+      simp only [S, mem_filter, mem_Icc, mem_range] at hk ⊢
       omega
-    · intro k hk hk'
-      simp only [mem_filter, mem_Icc, mem_range] at hk hk'
+    · intro k hk hn'
+      simp only [S, mem_filter, mem_Icc, mem_range] at hk hn'
       omega
-  have split := sum_filter_add_sum_filter_not (range (n+1)) (n.Coprime ·) (fun k => k)
-  rw [hS, hcomp] at split
-  have tri := sum_range_id_mul_two (n+1)
-  simp only [Nat.add_sub_cancel] at tri
-  rw [Nat.mul_sub, mul_comm n (n + 1)]
-  omega
+  calc
+    2 * a n = (∑ k ∈ S, k) + ∑ k ∈ S, (n-k) := by rw [mirror, hsum, two_mul]
+    _ = ∑ k ∈ S, (k+(n-k)) := sum_add_distrib.symm
+    _ = ∑ _k ∈ S, n := sum_congr rfl fun k hk => by have := leN k hk; omega
+    _ = _ := by simp [hcard, mul_comm]
 
 /-- Coprimality forces the larger index to divide a positive smaller factor. -/
 private theorem ne_of_not_dvd (n p : ℕ) (hn : 0 < n) (hp : p.Prime) (hpn : ¬p ∣ n) :
@@ -109,29 +95,28 @@ set_option maxHeartbeats 1000000 in
 private theorem totients_at_multiples (p k : ℕ) (hp : p.Prime) (hp3 : 3 ≤ p) (hk : 0 < k)
     (eqn : k*(p*k+1-(p*k).totient) = (k+1)*(p*(k+1)+1-(p*(k+1)).totient)) :
     (p*k).totient + p = 2*k+3 ∧ (p*(k+1)).totient = 2*k+p+1 ∧
-    5 ≤ p ∧ (¬ p ∣ k) ∧ (¬ p ∣ k+1) := by
+    5 ≤ p ∧ ¬ p ∣ k ∧ ¬ p ∣ k+1 := by
   let P := (p*k).totient
   let Q := (p*(k+1)).totient
   let X := p*k+1-P
   let Y := p*(k+1)+1-Q
   have hP : 0 < P := Nat.totient_pos.mpr (by positivity)
-  have hX : X + P = p*k+1 := by dsimp [X,P]; have := Nat.totient_le (p*k); omega
+  have hP_le : P ≤ p*k := Nat.totient_le _
+  have hX : X + P = p*k+1 := Nat.sub_add_cancel (by omega)
   have hY : Y + Q = p*(k+1)+1 := by dsimp [Y,Q]; have := Nat.totient_le (p*(k+1)); omega
-  have hx : 0 < X := by have h : P ≤ p*k := Nat.totient_le _; omega
+  have hx : 0 < X := by omega
   change k*X=(k+1)*Y at eqn
   have hcop : k.Coprime (k+1) := Nat.coprime_self_add_right.mpr (by simp)
   have hd : k+1 ∣ k*X := ⟨Y,eqn⟩
   obtain ⟨s,hs⟩ := hcop.symm.dvd_of_dvd_mul_left hd
   have hys : Y = k*s := by
     apply Nat.mul_left_cancel (Nat.succ_pos k)
-    change (k+1)*Y = (k+1)*(k*s)
-    rw [← eqn, hs]
+    rw [Nat.succ_eq_add_one, ← eqn, hs]
     ring
   have hspos : 0 < s := by by_contra! h; simp [show s=0 by omega] at hs; omega
   have hsp : s < p := by
     by_contra! h
-    have := Nat.mul_le_mul_left (k+1) h
-    nlinarith only [this, hs, hX, hP, hp3]
+    nlinarith only [Nat.mul_le_mul_left (k+1) h, hs, hX, hP, hp3]
   let r := p-s
   have hr : r+s=p := Nat.sub_add_cancel (by omega)
   have hrpos : 1 ≤ r := by omega
@@ -143,27 +128,26 @@ private theorem totients_at_multiples (p k : ℕ) (hp : p.Prime) (hp3 : 3 ≤ p)
   obtain ⟨i,hi⟩ := div k
   obtain ⟨j,hj⟩ := div (k+1)
   have hdif : Q+r = P+2*p := by nlinarith only [hX,hY,hs,hys,hr]
-  have jlo : i+2 ≤ j := by
-    by_contra! h
-    have := Nat.mul_le_mul_left (p-1) (show j ≤ i+1 by omega)
-    nlinarith only [this, hdif,hi,hj,hp1,hrlt]
-  have jhi : j ≤ i+2 := by
-    by_contra! h
-    have := Nat.mul_le_mul_left (p-1) (show i+3 ≤ j by omega)
-    nlinarith only [this, hdif,hi,hj,hp1,hrpos,hp3]
-  have hj2 : j=i+2 := by omega
-  have hr2 : r=2 := by rw [hj2] at hj; nlinarith only [hj,hi,hdif,hp1]
+  have hm : r % (p-1) = 2 % (p-1) := by
+    simpa [P, Q, hi, hj, show 2*p = (p-1)*2+2 by omega, ← Nat.mul_add] using
+      congrArg (fun x : ℕ => x % (p-1)) hdif
+  have hr2 : r=2 := by
+    by_cases h : p=3
+    · rw [h] at hm
+      omega
+    rw [Nat.mod_eq_of_lt (show 2 < p-1 by omega)] at hm
+    by_cases h : r=p-1
+    · rw [h, Nat.mod_self] at hm
+      omega
+    exact (Nat.mod_eq_of_lt (by omega)).symm.trans hm
   have sp : s+2=p := by omega
   have hprod : k*s+2*k=k*p := by rw [←sp]; ring
   have Pval : P+p=2*k+3 := by nlinarith only [hX,hs,sp,hprod]
   have Qval : Q=2*k+p+1 := by omega
   change (P+p=2*k+3) ∧ (Q=2*k+p+1) ∧ _
   have pDvdTotient (t : ℕ) (ht : p ∣ t) : p ∣ (p*t).totient := by
-    have hp2 : p ^ 2 ∣ p * t := by
-      simpa only [pow_two] using Nat.mul_dvd_mul (dvd_refl p) ht
-    have hphi := Nat.totient_dvd_of_dvd hp2
-    rw [show (p^2).totient = p*(p-1) by
-      simpa only [pow_one] using Nat.totient_prime_pow_succ hp 1] at hphi
+    have hphi := Nat.totient_dvd_of_dvd (Nat.mul_dvd_mul (dvd_refl p) ht)
+    rw [← pow_two, Nat.totient_prime_pow_succ hp 1, pow_one] at hphi
     exact (dvd_mul_right _ _).trans hphi
   have ndt : ¬p ∣ k+1 := by
     intro h
@@ -172,12 +156,12 @@ private theorem totients_at_multiples (p k : ℕ) (hp : p.Prime) (hp3 : 3 ≤ p)
     have hQ1 : p ∣ Q+1 := he ▸ dvd_add (dvd_mul_of_dvd_right h 2) (dvd_refl p)
     have := (Nat.dvd_add_right dQ).mp hQ1
     exact hp.not_dvd_one this
-  have hQval : (p*(k+1)).totient = 2*k+p+1 := Qval
+  have t := (Nat.totient_mul_of_prime_of_not_dvd hp ndt).symm.trans
+    (show (p*(k+1)).totient = _ from Qval)
   have h5 : 5 ≤ p := by
     by_contra! h
     interval_cases p
-    · have t := Nat.totient_mul_of_prime_of_not_dvd hp ndt
-      have l := Nat.totient_le (k+1)
+    · have l := Nat.totient_le (k+1)
       norm_num at t
       omega
     · exact (by decide : ¬ Nat.Prime 4) hp
@@ -202,17 +186,12 @@ private theorem totient_bounds (m : ℕ) (h : m.totient % 4 = 2) :
       rw [Nat.totient_prime_pow_succ hp, pow_succ]
       have hp' := hp.two_le
       constructor
-      · calc
-          p^k*p ≤ p^k*(3*(p-1)) := Nat.mul_le_mul_left _ (by omega)
-          _ = _ := by ring
+      · nlinarith only [Nat.mul_le_mul_left (p^k) (show p ≤ 3*(p-1) by omega)]
       · intro ho
         have hp2 : p ≠ 2 := by
           rintro rfl
           exact ho (dvd_mul_left 2 (2^k))
-        calc
-          2*(p^k*p) = p^k*(2*p) := by ring
-          _ ≤ p^k*(3*(p-1)) := Nat.mul_le_mul_left _ (by omega)
-          _ = _ := by ring
+        nlinarith only [Nat.mul_le_mul_left (p^k) (show 2*p ≤ 3*(p-1) by omega)]
   | coprime a b ha hb cop ia ib =>
     rw [Nat.totient_mul cop] at h ⊢
     by_cases h2a : a = 2
@@ -235,13 +214,9 @@ so its size rules out all possible values of h = (p-1)/2. -/
 private theorem impossible_pair (k h : ℕ) (hh : 2 ≤ h)
     (diff : (k+1).totient = k.totient + 2)
     (mul : h*((k+1).totient - 1) = k+1) : False := by
-  have ht : 1 ≤ (k+1).totient-1 := by omega
-  have hhk : h ≤ k+1 := by
-    calc h = h*1 := by simp
-         _ ≤ h*((k+1).totient-1) := Nat.mul_le_mul_left _ ht
-         _ = _ := mul
   by_cases low : k < 12
-  · have checked : ∀ k : Fin 12, ∀ h : Fin 13, 2 ≤ h.val →
+  · have hhk : h ≤ k+1 := mul ▸ Nat.le_mul_of_pos_right h (by omega)
+    have checked : ∀ k : Fin 12, ∀ h : Fin 13, 2 ≤ h.val →
         (k.val+1).totient = k.val.totient+2 →
         h.val*((k.val+1).totient-1) ≠ k.val+1 := by decide +kernel
     exact checked ⟨k,low⟩ ⟨h,by omega⟩ hh diff mul

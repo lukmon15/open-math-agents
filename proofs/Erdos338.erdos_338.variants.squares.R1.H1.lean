@@ -13,11 +13,7 @@ lemma orderAtMostFour : HasOrder (Set.range fun k : ℕ => k ^ 2) 4 := by
   refine ⟨{a ^ 2, b ^ 2, c ^ 2, d ^ 2}, ?_, ?_, ?_⟩
   · intro x hx
     simp only [insert_eq_cons, mem_cons, mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl | rfl
-    · exact ⟨a, rfl⟩
-    · exact ⟨b, rfl⟩
-    · exact ⟨c, rfl⟩
-    · exact ⟨d, rfl⟩
+    rcases hx with rfl | rfl | rfl | rfl <;> exact ⟨_, rfl⟩
   · simp [insert_eq_cons]
   · simpa [insert_eq_cons, Nat.add_assoc] using h
 
@@ -25,9 +21,7 @@ theorem squareResidue (x : Nat) :
     x ^ 2 % 8 = 0 ∨ x ^ 2 % 8 = 1 ∨ x ^ 2 % 8 = 4 := by
   have residues : ∀ r : Fin 8,
       r.val ^ 2 % 8 = 0 ∨ r.val ^ 2 % 8 = 1 ∨ r.val ^ 2 % 8 = 4 := by decide
-  have h := residues ⟨x % 8, Nat.mod_lt _ (by decide)⟩
-  change (x % 8) ^ 2 % 8 = 0 ∨ (x % 8) ^ 2 % 8 = 1 ∨ (x % 8) ^ 2 % 8 = 4 at h
-  simpa only [← Nat.pow_mod] using h
+  simpa only [← Nat.pow_mod] using residues ⟨x % 8, Nat.mod_lt _ (by decide)⟩
 
 theorem threeSquaresMissSeven (a b c n : Nat) :
     a ^ 2 + (b ^ 2 + c ^ 2) ≠ 8 * n + 7 := by
@@ -62,7 +56,5 @@ end OMA.Squares338
 theorem OMA.solution : OMA.R_Erdos338_erdos_338_variants_squares_R1.H1 := by
   change Erdos338.basisOrder (Set.range fun k : ℕ => k ^ 2) = 4
   unfold Erdos338.basisOrder
-  apply le_antisymm
-  · exact iInf₂_le 4 OMA.Squares338.orderAtMostFour
-  · refine le_iInf₂ fun k hk => ?_
-    exact_mod_cast OMA.Squares338.fourLeOrder k hk
+  exact le_antisymm (iInf₂_le 4 OMA.Squares338.orderAtMostFour)
+    (le_iInf₂ fun k hk => by exact_mod_cast OMA.Squares338.fourLeOrder k hk)

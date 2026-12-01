@@ -1,6 +1,10 @@
 import OMAStatements.S_oeis_a267945
-import Mathlib
 
+/-!
+Robert Israel's A267945 observation is proved in @ember-lab-admin's
+PR #76751 using Eisenstein's criterion. We use the same two polynomials:
+their product has value -1 at -1, so the same input works for every prime.
+-/
 open Polynomial
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a267945.main := by
@@ -22,35 +26,21 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267945.main := by
   have hirr : Irreducible (X ^ k + C 2 : ℤ[X]) :=
     hE.irreducible ((Ideal.span_singleton_prime (by norm_num : (2 : ℤ) ≠ 0)).2 Int.prime_two)
       hm.isPrimitive (by rw [natDegree_X_pow_add_C]; exact hk.pos)
-  have h := H 2 ![X, X ^ k + C 2] (Fin.forall_fin_two.2 ⟨?_, ?_⟩) ?_
-  · have hinj : Function.Injective (fun m : ℕ => m ^ k + 2) :=
-      fun a b hab => Nat.pow_left_injective hk0 (Nat.add_right_cancel hab)
-    refine Set.infinite_of_injOn_mapsTo hinj.injOn (fun m hmem => ?_) h
-    have h0 : m.Prime := by
-      have := (hmem 0).2
-      simpa only [Matrix.cons_val_zero, eval_X, Int.natAbs_natCast] using this
-    have h1 : (m ^ k + 2).Prime := by
-      have := (hmem 1).2
-      simp only [Matrix.cons_val_one, Matrix.cons_val_zero, Matrix.cons_val_fin_one, eval_add,
-        eval_pow, eval_X, eval_C] at this
-      rw [show (m : ℤ) ^ k + 2 = ((m ^ k + 2 : ℕ) : ℤ) by simp, Int.natAbs_natCast] at this
-      exact this
-    exact ⟨h1, m, h0, rfl⟩
-  · exact ⟨irreducible_X, by simp⟩
-  · refine ⟨hirr, ?_⟩
-    show 0 < (X ^ k + C 2 : ℤ[X]).leadingCoeff
-    rw [hm.leadingCoeff]
-    norm_num
-  · intro p hp
-    simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_fin_one, eval_add, eval_pow, eval_X, eval_C]
-    by_cases h3 : p = 3
-    · subst h3
+  have values := H 2 ![X, X ^ k + C 2] (Fin.forall_fin_two.2 ⟨⟨irreducible_X, by simp⟩,
+    ⟨hirr, by exact hm.leadingCoeff ▸ (by decide : (0 : ℤ) < 1)⟩⟩) (by
+      intro p hp
       refine ⟨-1, ?_⟩
-      rw [hk.neg_one_pow]
-      norm_num
-    · refine ⟨1, fun hd => ?_⟩
-      have h' : p ∣ 3 := by
-        rw [one_pow, show (1 : ℤ) * (1 + 2) = ((3 : ℕ) : ℤ) by norm_num] at hd
-        exact Int.natCast_dvd_natCast.1 hd
-      exact h3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h')
+      simp [Fin.prod_univ_two, hk.neg_one_pow]
+      exact_mod_cast hp.not_dvd_one)
+  have inj : Function.Injective (fun x : ℕ => x^k + 2) :=
+    fun _ _ h => Nat.pow_left_injective hk.pos.ne' (Nat.add_right_cancel h)
+  apply Set.infinite_of_injOn_mapsTo inj.injOn _ values
+  intro x hx
+  refine ⟨?_, x, ?_, rfl⟩
+  · have cell := (hx 1).2
+    simp only [Matrix.cons_val_one, Matrix.cons_val_fin_one,
+      eval_add, eval_pow, eval_X, eval_C] at cell
+    rw [show (x:ℤ)^k + 2 = ((x^k+2 : ℕ):ℤ) by simp, Int.natAbs_natCast] at cell
+    exact cell
+  · simpa using (hx 0).2
+

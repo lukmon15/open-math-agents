@@ -1,5 +1,7 @@
 import OMAReductions.R_Erdos308_erdos_308_variants_croot_R1
 import Mathlib
+-- Erdos308.erdos_308.variants.croot.R1.H1: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 /-!
 # Croot's bounds for the first missing integer
@@ -736,83 +738,6 @@ end Window308
 open Filter Real Finset
 open scoped Topology
 namespace Factor308
-lemma bounds (a b : ℝ) (ha : 0<a) (ha1 : a<1) (hb : 1<b) :
-    ∀ᶠ N : ℕ in atTop, ∀ p ∈ Nat.primesLE N,
-    ((N:ℝ)<p*(log N)^a → (N/p)*(N/p).factorial<p) ∧
-    ((N/p)*(N/p).factorial<p → (N:ℝ)<p*(log N)^b) := by
-  let L (N : ℕ) := log (N:ℝ)
-  let W (N : ℕ) := log (L N)
-  have ltend : Tendsto L atTop atTop := tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  have sm : Tendsto (fun N => W N/(L N)^(1-a)) atTop (𝓝 0) := by
-    simpa [Function.comp_def,W] using (isLittleO_log_rpow_atTop (sub_pos.mpr ha1)).tendsto_div_nhds_zero.comp ltend
-  have grow := (tendsto_rpow_atTop (sub_pos.mpr hb)).comp ltend
-  filter_upwards [sm.eventually_lt_const (show 0<1/(4*a) by positivity),ltend.eventually_gt_atTop 2,
-      grow.eventually_gt_atTop (2+1/log 2),eventually_ge_atTop 2] with N small lg grow hn
-  intro p hp
-  obtain ⟨le,pp⟩ := Nat.mem_primesLE.mp hp
-  have ppos : 0<(p:ℝ) := by exact_mod_cast pp.pos
-  have npos : 0<(N:ℝ) := by exact_mod_cast (show 0<N by omega)
-  let j := N/p
-  have jpos : 0<j := Nat.div_pos le pp.pos
-  have jr : 0<(j:ℝ) := by exact_mod_cast jpos
-  have j1 : 1≤(j:ℝ) := by exact_mod_cast jpos
-  have jbound : (j:ℝ) ≤ (N:ℝ)/p := by
-    apply (le_div_iff₀ ppos).mpr
-    exact_mod_cast Nat.div_mul_le_self N p
-  have jnext : (N:ℝ)/p < (j:ℝ)+1 := by
-    rw [div_lt_iff₀ ppos]
-    have h : N < (j+1)*p := by simpa only [j,Nat.mul_comm] using Nat.lt_mul_div_succ N pp.pos
-    exact_mod_cast h
-  have lpos : 0<L N := by linarith
-  have la : 1≤(L N)^a := one_le_rpow (by linarith) ha.le
-  have wpos : 0<W N := log_pos (by linarith)
-  have scale : 4*a*W N*(L N)^a < L N := by
-    have hs := (div_lt_div_iff₀ (rpow_pos_of_pos lpos (1-a)) (by positivity : 0<4*a)).mp small
-    have hh := mul_lt_mul_of_pos_right hs (rpow_pos_of_pos lpos a)
-    rw [one_mul,←rpow_add lpos,sub_add_cancel,rpow_one] at hh
-    nlinarith only [hh]
-  constructor
-  · intro cut
-    have jsmall : (j:ℝ)<(L N)^a := jbound.trans_lt ((div_lt_iff₀ ppos).mpr (by simpa [L,mul_comm] using cut))
-    have jlog := log_le_log jr jsmall.le
-    rw [log_rpow lpos] at jlog
-    have hpoly : ((j:ℝ)+1)*log j < L N/2 := by
-      have hs := mul_le_mul (show (j:ℝ)+1 ≤ 2*(L N)^a by linarith) jlog (log_nonneg j1) (by positivity)
-      change ((j:ℝ)+1)*log j ≤ 2*(L N)^a*(a*W N) at hs
-      nlinarith only [hs,scale]
-    have pcut := log_lt_log npos cut
-    rw [log_mul ppos.ne' (rpow_pos_of_pos lpos a).ne',log_rpow lpos] at pcut
-    change L N < log p+a*W N at pcut
-    have hwbound : a*W N<L N/2 := by nlinarith [mul_le_mul_of_nonneg_left la (mul_nonneg ha.le wpos.le)]
-    have jp : j^(j+1)<p := by
-      have h : log ((j:ℝ)^(j+1))<log (p:ℝ) := by rw [log_pow,Nat.cast_add,Nat.cast_one]; linarith
-      exact_mod_cast (log_lt_log_iff (pow_pos jr _) ppos).mp h
-    apply lt_of_le_of_lt _ jp
-    rw [pow_succ]
-    simpa [mul_comm] using Nat.mul_le_mul_left j (Nat.factorial_le_pow j)
-  · intro cut
-    have fac : 2^(j-1) ≤ j.factorial := by
-      by_cases h : j=1
-      · simp [h]
-      · have hj : 2≤j := by omega
-        have e : j-1=(j-2)+1 := by omega
-        rw [e,pow_succ,mul_comm]
-        simpa using (Nat.factorial_mul_pow_sub_le_factorial (n:=2) (m:=j) hj)
-    have fp : j.factorial≤j*j.factorial := by simpa using Nat.mul_le_mul_right j.factorial (show 1≤j from jpos)
-    have hpow : (2:ℝ)^(j-1) ≤ N := by exact_mod_cast (fac.trans (fp.trans (cut.le.trans le)))
-    have logbd := log_le_log (by positivity) hpow
-    rw [log_pow,Nat.cast_sub jpos,Nat.cast_one] at logbd
-    change ((j:ℝ)-1)*log 2 ≤ L N at logbd
-    have lp2 : 0<log 2 := log_pos one_lt_two
-    have ju : (j:ℝ)-1 ≤ L N/log 2 := (le_div_iff₀ lp2).mpr logbd
-    change 2+1/log 2 < (L N)^(b-1) at grow
-    have big := mul_lt_mul_of_pos_left grow lpos
-    have rpoweq : (L N)^(b-1)*L N=(L N)^b := by rw [←rpow_add_one lpos.ne',sub_add_cancel]
-    rw [mul_comm _ ((L N)^(b-1)),rpoweq] at big
-    have next : (j:ℝ)+1 < (L N)^b := by
-      rw [mul_add,mul_one_div] at big
-      linarith
-    exact (div_lt_iff₀ ppos).mp (jnext.trans next) |>.trans_eq (mul_comm _ _)
 end Factor308
 
 open Real Filter Finset
@@ -893,49 +818,6 @@ noncomputable abbrev scaled (N : ℕ) (s : Finset ℕ) :=
   (∑ p ∈ s, (harmonic (N/p):ℝ)/p)*log N/(log (log N))^2
 noncomputable abbrev window (N : ℕ) (a : ℝ) :=
   (Nat.primesLE N).filter fun p : ℕ => (N:ℝ)<p*(log N)^a
-lemma mono {N : ℕ} (hn : 1≤N) {s t : Finset ℕ} (sub : s⊆t) :
-    scaled N s ≤ scaled N t := by
-  apply div_le_div_of_nonneg_right _ (sq_nonneg _)
-  apply mul_le_mul_of_nonneg_right _ (log_nonneg (by exact_mod_cast hn))
-  apply sum_le_sum_of_subset_of_nonneg sub
-  intro p _ _
-  rw [harmonic_eq_sum_Icc]
-  push_cast
-  positivity
-theorem final_estimate :
-    Tendsto (fun N : ℕ => (∑ n ∈ (Icc 1 N).filter (fun n => ∃ p ∈ n.primeFactors,
-      (N/p)*(N/p).factorial<p), (1:ℝ)/n)*log N/(log (log N))^2) atTop (𝓝 (1/2:ℝ)) := by
-  simp_rw [total]
-  change Tendsto (fun N => scaled N (eligible N)) _ _
-  apply Metric.tendsto_nhds.mpr
-  intro ε hε
-  have low : Tendsto (fun d : ℝ => (1-d)^2/2) (𝓝 0) (𝓝 (1/2:ℝ)) := by
-    simpa using ((show Continuous (fun d : ℝ => (1-d)^2/2) by fun_prop).continuousAt (x:=0)).tendsto
-  have high : Tendsto (fun d : ℝ => (1+d)^2/2) (𝓝 0) (𝓝 (1/2:ℝ)) := by
-    simpa using ((show Continuous (fun d : ℝ => (1+d)^2/2) by fun_prop).continuousAt (x:=0)).tendsto
-  have evlow := low.eventually_const_lt (show 1/2-ε < (1/2:ℝ) by linarith)
-  have evhigh := high.eventually_lt_const (show (1/2:ℝ)<1/2+ε by linarith)
-  have ev : ∀ᶠ d in 𝓝[>] (0:ℝ), 1/2-ε<(1-d)^2/2 ∧ (1+d)^2/2<1/2+ε := (evlow.and evhigh).filter_mono nhdsWithin_le_nhds
-  obtain ⟨d,⟨ld,ud⟩,hd⟩ := (ev.and
-    (show ∀ᶠ d in 𝓝[>] (0:ℝ), d∈ Set.Ioo 0 1 from Ioo_mem_nhdsGT zero_lt_one)).exists
-  have ha : 0<1-d := sub_pos.mpr hd.2
-  have hb : 0<1+d := by linarith [hd.1]
-  filter_upwards [(Window308.limit (1-d) ha).eventually_const_lt ld,
-    (Window308.limit (1+d) hb).eventually_lt_const ud,
-    Factor308.bounds (1-d) (1+d) ha (by linarith [hd.1]) (by linarith [hd.1]),
-    eventually_ge_atTop (1:ℕ)] with N l u bd hn
-  change 1/2-ε < scaled N (window N (1-d)) at l
-  change scaled N (window N (1+d)) < 1/2+ε at u
-  have sl : window N (1-d) ⊆ eligible N := by
-    intro p hp
-    obtain ⟨hP,hcut⟩ := mem_filter.mp hp
-    exact mem_filter.mpr ⟨hP,(bd p hP).1 hcut⟩
-  have su : eligible N ⊆ window N (1+d) := by
-    intro p hp
-    obtain ⟨hP,hcut⟩ := mem_filter.mp hp
-    exact mem_filter.mpr ⟨hP,(bd p hP).2 hcut⟩
-  rw [Real.dist_eq,abs_lt]
-  constructor <;> linarith [mono hn sl,mono hn su]
 end Count308
 
 end

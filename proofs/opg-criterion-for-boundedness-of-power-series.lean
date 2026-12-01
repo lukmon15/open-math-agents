@@ -2,13 +2,13 @@ import OMAStatements.S_opg_criterion_for_boundedness_of_power_series
 
 /-!
 # A finite coefficient criterion for bounded real power series
-Credit: @TaifengYi
+Original proof: @TaifengYi
+Shorter proof: @AlfredMelson
 Source: https://www.openproblemgarden.org/op/criterion_for_boundedness_of_power_series
 -/
 
 open Filter Set Topology Polynomial MeasureTheory
 open OMA.S_opg_criterion_for_boundedness_of_power_series
-open scoped ENNReal
 
 namespace RudingerProof
 noncomputable section
@@ -222,49 +222,6 @@ theorem bound_of_frequent (ha : Entire a) {B : ℝ} (hB : 0 ≤ B)
   change u-l ≤ 2*(n:ℝ)*q^n at hs
   linarith
 
-theorem moment_nonneg {n : ℕ} (hn : 0 < n) : 0 ≤ moment a n := by
-  rw [moment_integral]
-  have hr := radius_pos (a := a) hn
-  exact div_nonneg (intervalIntegral.integral_nonneg (by linarith)
-    (fun x _ => (even_two_mul n).pow_nonneg _)) (by positivity)
-
-/-- The extended nonnegative reals include an infinite supremum. -/
-def momentRoot (a : ℕ → ℝ) (n : ℕ) : ℝ≥0∞ :=
-  ENNReal.ofReal (moment a n) ^ (((2*n : ℕ) : ℝ)⁻¹)
-
-theorem root_le {n : ℕ} (hn : 0 < n) {B : ℝ} (hB : 0 ≤ B) :
-    momentRoot a n ≤ ENNReal.ofReal B ↔ moment a n ≤ B^(2*n) := by
-  rw [momentRoot, ENNReal.rpow_inv_le_iff (by positivity), ENNReal.rpow_natCast,
-    ← ENNReal.ofReal_pow hB, ENNReal.ofReal_le_ofReal_iff (by positivity)]
-
-theorem exact_norm (ha : Entire a) :
-    (⨆ x : ℝ, ENNReal.ofReal |Series a x|) = liminf (momentRoot a) atTop := by
-  let S := ⨆ x : ℝ, ENNReal.ofReal |Series a x|
-  let L := liminf (momentRoot a) atTop
-  change S = L
-  apply le_antisymm
-  · by_contra! h
-    obtain ⟨r,hr,hrL,hrS⟩ := ENNReal.lt_iff_exists_real_btwn.mp h
-    have hit : ∃ᶠ n : ℕ in atTop, momentRoot a n < ENNReal.ofReal r :=
-      ((liminf_le_iff (u := momentRoot a) (f := atTop)).mp (le_rfl : L ≤ L)) _ hrL
-    have frequentlySmall (N : ℕ) : ∃ n > N, moment a n ≤ r^(2*n) := by
-      obtain ⟨n,hn,hv⟩ := frequently_atTop.mp hit (N+1)
-      exact ⟨n,by omega,(root_le (by omega) hr).mp hv.le⟩
-    have : S ≤ ENNReal.ofReal r :=
-      iSup_le fun x => ENNReal.ofReal_le_ofReal (bound_of_frequent ha hr frequentlySmall x)
-    exact (not_lt_of_ge this) hrS
-  · by_contra! h
-    obtain ⟨r,hr,hSr,hrL⟩ := ENNReal.lt_iff_exists_real_btwn.mp h
-    obtain ⟨s,hs,hSs,hsr⟩ := ENNReal.lt_iff_exists_real_btwn.mp hSr
-    have H (x : ℝ) : |Series a x| ≤ s :=
-      (ENNReal.ofReal_le_ofReal_iff hs).mp ((le_iSup (fun y : ℝ => ENNReal.ofReal |Series a y|) x).trans hSs.le)
-    have hlt : s < r := lt_of_not_ge fun hge => (not_lt_of_ge (ENNReal.ofReal_le_ofReal hge)) hsr
-    have hit : ∃ᶠ n in atTop, momentRoot a n ≤ ENNReal.ofReal r := by
-      apply frequently_atTop.mpr
-      intro N
-      obtain ⟨n,hn,hv⟩ := frequent_upper ha H hlt N
-      exact ⟨n,hn.le,(root_le (by omega) hr).mpr hv⟩
-    exact (not_lt_of_ge (liminf_le_of_frequently_le hit)) hrL
 
 end
 end RudingerProof
@@ -278,11 +235,4 @@ theorem OMA.solution : type_of% @OMA.S_opg_criterion_for_boundedness_of_power_se
     exact ⟨B, by exact_mod_cast hpos, RudingerProof.frequent_upper ha hS
       ((le_max_left S 0).trans_lt hB)⟩
   · rintro ⟨B,_,hB⟩
-    have hit : ∃ᶠ n in Filter.atTop, RudingerProof.momentRoot a n ≤ ENNReal.ofReal B := by
-      apply Filter.frequently_atTop.mpr
-      intro N
-      obtain ⟨n,hn,h⟩ := hB N
-      exact ⟨n,hn.le,(RudingerProof.root_le (by omega) (Nat.cast_nonneg B)).mpr h⟩
-    have hsup := (RudingerProof.exact_norm ha).trans_le (Filter.liminf_le_of_frequently_le hit)
-    exact ⟨B, fun x => (ENNReal.ofReal_le_ofReal_iff (Nat.cast_nonneg B)).mp
-      ((le_iSup (fun y : ℝ => ENNReal.ofReal |RudingerProof.Series a y|) x).trans hsup)⟩
+    exact ⟨B, RudingerProof.bound_of_frequent ha (Nat.cast_nonneg B) hB⟩

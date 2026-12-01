@@ -14,14 +14,8 @@ lemma choose_p_div_mod (p m : ℕ) (hp : p.Prime) (hm : m + 1 < p) :
   have hdesc : (m + 1).factorial * p.choose (m + 1) = p * ∏ i ∈ Finset.range m, (p - 1 - i) := by
     rw [← Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_prod_range,
       Finset.prod_range_succ']
-    simp only [Nat.sub_zero, mul_comm]
-    congr 1
-    apply Finset.prod_congr rfl
-    intro i _
-    omega
-  have hndvd : ¬ p ∣ (m + 1).factorial := by
-    rw [hp.dvd_factorial]
-    omega
+    grind
+  have hndvd : ¬ p ∣ (m + 1).factorial := by grind [hp.dvd_factorial]
   have hdvd : p ∣ p.choose (m + 1) := by
     have h1 : p ∣ (m + 1).factorial * p.choose (m + 1) := ⟨∏ i ∈ Finset.range m, (p - 1 - i), hdesc⟩
     exact (hp.dvd_mul.mp h1).resolve_left hndvd
@@ -34,7 +28,7 @@ lemma choose_p_div_mod (p m : ℕ) (hp : p.Prime) (hm : m + 1 < p) :
           = (m + 1).factorial * (p * u) := by rw [Nat.factorial_succ]; ring
         _ = (m + 1).factorial * p.choose (m + 1) := by rw [hu]
         _ = p * ∏ i ∈ Finset.range m, (p - 1 - i) := hdesc
-    exact Nat.eq_of_mul_eq_mul_left hp.pos h1
+    nlinarith
   have hprod_zmod :
       ((∏ i ∈ Finset.range m, (p - 1 - i) : ℕ) : ZMod p) =
       (-1 : ZMod p) ^ m * (m.factorial : ZMod p) := by
@@ -62,9 +56,7 @@ lemma choose_p_div_mod (p m : ℕ) (hp : p.Prime) (hm : m + 1 < p) :
     have h1 : p ∣ m.factorial := (ZMod.natCast_eq_zero_iff _ _).mp h0
     rw [hp.dvd_factorial] at h1
     omega
-  have hcancel : ((m + 1 : ℕ) : ZMod p) * (u : ZMod p) = (-1 : ZMod p) ^ m := by
-    apply mul_right_cancel₀ hfac_ne
-    linear_combination hcast
+  have hcancel : ((m + 1 : ℕ) : ZMod p) * (u : ZMod p) = (-1 : ZMod p) ^ m := by grind
   calc
     ((m + 1 : ℕ) : ZMod p) ^ 2 * (u : ZMod p) ^ 2
         = (((m + 1 : ℕ) : ZMod p) * (u : ZMod p)) ^ 2 := by ring
@@ -79,10 +71,8 @@ lemma choose_add_div_mod (p m : ℕ) (hp : p.Prime) (hm : m + 1 < p) :
   have hdesc : (m + 1).factorial * (p + m).choose (m + 1) = p * ∏ i ∈ Finset.range m, (p + m - i) := by
     rw [← Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_prod_range,
       Finset.prod_range_succ]
-    simp only [Nat.add_sub_cancel, mul_comm]
-  have hndvd : ¬ p ∣ (m + 1).factorial := by
-    rw [hp.dvd_factorial]
-    omega
+    grind
+  have hndvd : ¬ p ∣ (m + 1).factorial := by grind [hp.dvd_factorial]
   have hdvd : p ∣ (p + m).choose (m + 1) := by
     have h1 : p ∣ (m + 1).factorial * (p + m).choose (m + 1) := ⟨∏ i ∈ Finset.range m, (p + m - i), hdesc⟩
     exact (hp.dvd_mul.mp h1).resolve_left hndvd
@@ -95,7 +85,7 @@ lemma choose_add_div_mod (p m : ℕ) (hp : p.Prime) (hm : m + 1 < p) :
           = (m + 1).factorial * (p * v) := by rw [Nat.factorial_succ]; ring
         _ = (m + 1).factorial * (p + m).choose (m + 1) := by rw [hv]
         _ = p * ∏ i ∈ Finset.range m, (p + m - i) := hdesc
-    exact Nat.eq_of_mul_eq_mul_left hp.pos h1
+    nlinarith
   have hprod_zmod :
       ((∏ i ∈ Finset.range m, (p + m - i) : ℕ) : ZMod p) = (m.factorial : ZMod p) := by
     rw [Nat.cast_prod]
@@ -116,9 +106,7 @@ lemma choose_add_div_mod (p m : ℕ) (hp : p.Prime) (hm : m + 1 < p) :
     have h1 : p ∣ m.factorial := (ZMod.natCast_eq_zero_iff _ _).mp h0
     rw [hp.dvd_factorial] at h1
     omega
-  have hcancel : ((m + 1 : ℕ) : ZMod p) * (v : ZMod p) = 1 := by
-    apply mul_right_cancel₀ hfac_ne
-    linear_combination hcast
+  have hcancel : ((m + 1 : ℕ) : ZMod p) * (v : ZMod p) = 1 := by grind
   calc
     ((m + 1 : ℕ) : ZMod p) ^ 2 * (v : ZMod p) ^ 2
         = (((m + 1 : ℕ) : ZMod p) * (v : ZMod p)) ^ 2 := by ring
@@ -137,23 +125,15 @@ lemma sum_pow_four_zmod_eq_zero (p : ℕ) [Fact p.Prime] (hp7 : 7 ≤ p) :
         by_cases hx0 : x = 0
         · simp [hx0]
         · have hx4 : x ^ 4 = 1 := hall x hx0
-          have hfac : (x - 1) * (x + 1) * (x - a) * (x + a) = 0 := by
-            linear_combination hx4 - (x ^ 2 - 1) * ha
+          have hfac : (x - 1) * (x + 1) * (x - a) * (x + a) = 0 := by grind
           simp only [mul_eq_zero] at hfac
           rcases hfac with ((h1 | h2) | h3) | h4
           · simp [sub_eq_zero.mp h1]
-          · simp [eq_neg_of_add_eq_zero_left h2]
+          · grind
           · simp [sub_eq_zero.mp h3]
-          · simp [eq_neg_of_add_eq_zero_left h4]
-      have hcard : p ≤ ({0, 1, -1, a, -a} : Finset (ZMod p)).card := by
-        simpa [ZMod.card] using Finset.card_le_card hsub
-      have hle5 : ({0, 1, -1, a, -a} : Finset (ZMod p)).card ≤ 5 := by
-        calc ({0, 1, -1, a, -a} : Finset (ZMod p)).card
-            ≤ ({1, -1, a, -a} : Finset (ZMod p)).card + 1 := Finset.card_insert_le _ _
-          _ ≤ ({-1, a, -a} : Finset (ZMod p)).card + 1 + 1 := by linarith [Finset.card_insert_le (1 : ZMod p) {-1, a, -a}]
-          _ ≤ ({a, -a} : Finset (ZMod p)).card + 1 + 1 + 1 := by linarith [Finset.card_insert_le (-1 : ZMod p) {a, -a}]
-          _ ≤ ({-a} : Finset (ZMod p)).card + 1 + 1 + 1 + 1 := by linarith [Finset.card_insert_le a {-a}]
-          _ = 5 := by simp
+          · grind
+      have hcard : p ≤ ({0, 1, -1, a, -a} : Finset (ZMod p)).card := by aesop
+      have hle5 : ({0, 1, -1, a, -a} : Finset (ZMod p)).card ≤ 5 := by grind
       omega
     · push Not at hsq
       have hsub : (Finset.univ : Finset (ZMod p)) ⊆ {0, 1, -1} := by
@@ -161,31 +141,23 @@ lemma sum_pow_four_zmod_eq_zero (p : ℕ) [Fact p.Prime] (hp7 : 7 ≤ p) :
         by_cases hx0 : x = 0
         · simp [hx0]
         · have hx4 : x ^ 4 = 1 := hall x hx0
-          have hfac : (x - 1) * (x + 1) * (x ^ 2 + 1) = 0 := by linear_combination hx4
+          have hfac : (x - 1) * (x + 1) * (x ^ 2 + 1) = 0 := by grind
           simp only [mul_eq_zero] at hfac
           rcases hfac with (h1 | h2) | h3
           · simp [sub_eq_zero.mp h1]
-          · simp [eq_neg_of_add_eq_zero_left h2]
-          · exact False.elim (hsq x (eq_neg_of_add_eq_zero_left h3))
-      have hcard : p ≤ ({0, 1, -1} : Finset (ZMod p)).card := by
-        simpa [ZMod.card] using Finset.card_le_card hsub
-      have hle3 : ({0, 1, -1} : Finset (ZMod p)).card ≤ 3 := by
-        calc ({0, 1, -1} : Finset (ZMod p)).card
-            ≤ ({1, -1} : Finset (ZMod p)).card + 1 := Finset.card_insert_le _ _
-          _ ≤ ({-1} : Finset (ZMod p)).card + 1 + 1 := by linarith [Finset.card_insert_le (1 : ZMod p) {-1}]
-          _ = 3 := by simp
+          · grind
+          · grind
+      have hcard : p ≤ ({0, 1, -1} : Finset (ZMod p)).card := by aesop
+      have hle3 : ({0, 1, -1} : Finset (ZMod p)).card ≤ 3 := by grind
       omega
   rcases hex with ⟨g, hg0, hg4⟩
   have hshift : g ^ 4 * ∑ x : ZMod p, x ^ 4 = ∑ x : ZMod p, x ^ 4 := by
     rw [Finset.mul_sum]
-    have h1 : ∑ x : ZMod p, g ^ 4 * x ^ 4 = ∑ x : ZMod p, (g * x) ^ 4 := by
-      apply Finset.sum_congr rfl
-      intro x _
-      ring
+    have h1 : ∑ x : ZMod p, g ^ 4 * x ^ 4 = ∑ x : ZMod p, (g * x) ^ 4 := by ring
     rw [h1]
     exact Fintype.sum_equiv (Equiv.mulLeft₀ g hg0) (fun x => (g * x) ^ 4) (fun x => x ^ 4)
       (fun _ => rfl)
-  have hmul0 : (g ^ 4 - 1) * ∑ x : ZMod p, x ^ 4 = 0 := by linear_combination hshift
+  have hmul0 : (g ^ 4 - 1) * ∑ x : ZMod p, x ^ 4 = 0 := by grind
   exact (mul_eq_zero.mp hmul0).resolve_left (sub_ne_zero.mpr hg4)
 
 end OMA.A361713
@@ -193,8 +165,7 @@ end OMA.A361713
 theorem OMA.solution : type_of% @OMA.S_oeis_a361713.main := by
   intro p hp hp7
   have : Fact p.Prime := ⟨hp⟩
-  have ha1 : OMA.S_oeis_a361713.a 1 = 1 := by
-    simp [OMA.S_oeis_a361713.a]
+  have ha1 : OMA.S_oeis_a361713.a 1 = 1 := by tauto
   have hap : OMA.S_oeis_a361713.a p - OMA.S_oeis_a361713.a 1 =
       ∑ k ∈ Finset.Ico 1 p, (((p.choose k) ^ 2 * ((p + k - 1).choose k) ^ 2 : ℕ) : ℤ) := by
     rw [ha1, OMA.S_oeis_a361713.a, ← Nat.Ico_zero_eq_range,
@@ -237,25 +208,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a361713.main := by
       rw [heq]
       have h1 := (OMA.A361713.choose_p_div_mod p m hp hkp).2
       have h2 := (OMA.A361713.choose_add_div_mod p m hp hkp).2
-      have hk_ne : ((m + 1 : ℕ) : ZMod p) ≠ 0 := by
-        intro h0
-        have hd : p ∣ m + 1 := (ZMod.natCast_eq_zero_iff _ _).mp h0
-        have hle := Nat.le_of_dvd (by omega) hd
-        omega
-      have hu2 : ((p.choose (m + 1) / p : ℕ) : ZMod p) ^ 2 = (((m + 1 : ℕ) : ZMod p)⁻¹) ^ 2 := by
-        have hmul_inv : (((m + 1 : ℕ) : ZMod p) ^ 2)⁻¹ * (((m + 1 : ℕ) : ZMod p) ^ 2 *
-            ((p.choose (m + 1) / p : ℕ) : ZMod p) ^ 2) = (((m + 1 : ℕ) : ZMod p) ^ 2)⁻¹ * 1 :=
-          congrArg ((((m + 1 : ℕ) : ZMod p) ^ 2)⁻¹ * ·) h1
-        rw [← mul_assoc, inv_mul_cancel₀ (pow_ne_zero 2 hk_ne), one_mul, mul_one, ← inv_pow] at hmul_inv
-        exact hmul_inv
-      have hv2 : (((p + m).choose (m + 1) / p : ℕ) : ZMod p) ^ 2 = (((m + 1 : ℕ) : ZMod p)⁻¹) ^ 2 := by
-        have hmul_inv : (((m + 1 : ℕ) : ZMod p) ^ 2)⁻¹ * (((m + 1 : ℕ) : ZMod p) ^ 2 *
-            (((p + m).choose (m + 1) / p : ℕ) : ZMod p) ^ 2) = (((m + 1 : ℕ) : ZMod p) ^ 2)⁻¹ * 1 :=
-          congrArg ((((m + 1 : ℕ) : ZMod p) ^ 2)⁻¹ * ·) h2
-        rw [← mul_assoc, inv_mul_cancel₀ (pow_ne_zero 2 hk_ne), one_mul, mul_one, ← inv_pow] at hmul_inv
-        exact hmul_inv
-      rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_pow, hu2, hv2]
-      ring
+      grind
     rw [hterm]
     have hrange : ∑ k ∈ Finset.Ico 1 p, ((k : ZMod p)⁻¹) ^ 4 =
         ∑ k ∈ Finset.range p, ((k : ZMod p)⁻¹) ^ 4 := by
@@ -281,5 +234,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a361713.main := by
   rcases hpdvd with ⟨q, hq⟩
   refine ⟨(q : ℤ), ?_⟩
   rw [hq]
-  push_cast
-  ring
+  grind

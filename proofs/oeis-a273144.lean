@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a273144
-import Mathlib
 
 namespace A273144Aux
 
@@ -215,14 +214,8 @@ lemma shell_total (N : ℕ) (hN : 1 ≤ N) :
 lemma split_ind (g : ℕ → ℕ) (m d : ℕ) : (if d ≤ m + 1 then g d else 0) =
     (if d ≤ m then g d else 0) + g (m + 1) * (if d = m + 1 then 1 else 0) := by
   by_cases h1 : d ≤ m
-  · have h2 : d ≠ m + 1 := by omega
-    have h3 : d ≤ m + 1 := by omega
-    simp [h1, h2, h3]
-  · by_cases h2 : d = m + 1
-    · subst h2
-      simp
-    · have h3 : ¬ d ≤ m + 1 := by omega
-      simp [h1, h2, h3]
+  · grind
+  · grind
 
 lemma radial_count (g : ℕ → ℕ) (n : ℕ) :
     ∑ i ∈ Finset.range (2 * n + 1), ∑ j ∈ Finset.range (2 * n + 1),
@@ -248,17 +241,12 @@ def B (t : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (t + 1), (if k = 0 then 1 else 4 * k) * (if v t k then 0 else 1)
 
 open OMA.S_oeis_a273144 in
-lemma on0 : onCount 597 0 = 1 := by
-  unfold onCount
-  simp only [cN 0, q]
-  decide
+lemma on0 : onCount 597 0 = 1 := by tauto
 
 open OMA.S_oeis_a273144 in
 lemma onB (t : ℕ) : onCount 597 t + B t = (2 * t + 1) * (2 * t + 1) := by
   rcases Nat.eq_zero_or_pos t with h0 | hpos
-  · subst h0
-    rw [on0]
-    decide
+  · aesop
   have h1 := compl2 (q t) t
   have h2 : ∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1),
       (if q t ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 0 else 1) = B t := by
@@ -268,27 +256,17 @@ lemma onB (t : ℕ) : onCount 597 t + B t = (2 * t + 1) * (2 * t + 1) := by
     unfold q
     by_cases h : ((i : ℤ) - (t : ℤ)).natAbs + ((j : ℤ) - (t : ℤ)).natAbs ≤ t
     · rw [if_pos h]
-    · rw [if_neg h]
-      have hv : v t (((i : ℤ) - (t : ℤ)).natAbs + ((j : ℤ) - (t : ℤ)).natAbs) = true := by
-        unfold v
-        rw [decide_eq_true_eq]
-        omega
-      rw [hv]
-      rfl
+    · grind [= v]
   rw [h2] at h1
   unfold onCount
   simp only [cN t]
-  exact h1
+  omega
 
 lemma B_main (t : ℕ) : ∑ k ∈ Finset.range (t + 1),
     (if k = 0 then 1 else 4 * k) * (if v (t + 4) k then 0 else 1) = B t := by
   unfold B
   refine Finset.sum_congr rfl (fun k hk => ?_)
-  have hk' := Finset.mem_range.mp hk
-  have hv : v (t + 4) k = v t k := by
-    unfold v
-    apply decide_eq_decide.mpr
-    constructor <;> intro h <;> omega
+  have hv : v (t + 4) k = v t k := by grind [= v]
   rw [hv]
 
 lemma B_even (t : ℕ) (h : t % 2 = 0) : B (t + 4) = B t + 12 * t + 24 := by
@@ -304,8 +282,7 @@ lemma B_even (t : ℕ) (h : t % 2 = 0) : B (t + 4) = B t + 12 * t + 24 := by
     unfold v; rw [decide_eq_false_iff_not]; omega
   have v4 : v (t + 4) (t + 1 + 1 + 1 + 1) = true := by
     unfold v; rw [decide_eq_true_eq]; omega
-  rw [v1, v2, v3, v4]
-  simp <;> omega
+  grind
 
 lemma B_odd (t : ℕ) (h : t % 2 = 1) : B (t + 4) = B t + 4 * t + 12 := by
   have hm := B_main t
@@ -320,8 +297,7 @@ lemma B_odd (t : ℕ) (h : t % 2 = 1) : B (t + 4) = B t + 4 * t + 12 := by
     unfold v; rw [decide_eq_false_iff_not]; omega
   have v4 : v (t + 4) (t + 1 + 1 + 1 + 1) = true := by
     unfold v; rw [decide_eq_true_eq]; omega
-  rw [v1, v2, v3, v4]
-  simp <;> omega
+  grind
 
 /-- the ON count as a natural number -/
 def Cn (t : ℕ) : ℕ := OMA.S_oeis_a273144.onCount 597 t
@@ -333,7 +309,6 @@ lemma C_even (t : ℕ) (h : t % 2 = 0) : Cn (t + 4) = Cn t + 20 * t + 56 := by
   have h4 : (2 * (t + 4) + 1) * (2 * (t + 4) + 1) = (2 * t + 1) * (2 * t + 1) + 32 * t + 80 := by
     ring
   unfold Cn
-  generalize (2 * t + 1) * (2 * t + 1) = S at h1 h4
   omega
 
 lemma C_odd (t : ℕ) (h : t % 2 = 1) : Cn (t + 4) = Cn t + 28 * t + 68 := by
@@ -343,7 +318,6 @@ lemma C_odd (t : ℕ) (h : t % 2 = 1) : Cn (t + 4) = Cn t + 28 * t + 68 := by
   have h4 : (2 * (t + 4) + 1) * (2 * (t + 4) + 1) = (2 * t + 1) * (2 * t + 1) + 32 * t + 80 := by
     ring
   unfold Cn
-  generalize (2 * t + 1) * (2 * t + 1) = S at h1 h4
   omega
 
 lemma C_rec (m : ℕ) : Cn (m + 8) + 2 * Cn (m + 2) = 2 * Cn (m + 6) + Cn m := by
@@ -365,63 +339,40 @@ lemma B1 : B 1 = 1 := by decide
 lemma B2 : B 2 = 5 := by decide
 lemma B3 : B 3 = 8 := by decide
 lemma C0 : Cn 0 = 1 := on0
-lemma C1 : Cn 1 = 8 := by
-  have h := onB 1
-  rw [B1] at h
-  unfold Cn
-  omega
-lemma C2 : Cn 2 = 20 := by
-  have h := onB 2
-  rw [B2] at h
-  unfold Cn
-  omega
-lemma C3 : Cn 3 = 41 := by
-  have h := onB 3
-  rw [B3] at h
-  unfold Cn
-  omega
-lemma C4 : Cn 4 = 57 := by rw [C_even 0 (by norm_num), C0]
+lemma C1 : Cn 1 = 8 := by tauto
+lemma C2 : Cn 2 = 20 := by tauto
+lemma C3 : Cn 3 = 41 := by tauto
+lemma C4 : Cn 4 = 57 := by tauto
 lemma C5 : Cn 5 = 104 := by rw [C_odd 1 (by norm_num), C1]
 lemma C6 : Cn 6 = 116 := by rw [C_even 2 (by norm_num), C2]
 lemma C7 : Cn 7 = 193 := by rw [C_odd 3 (by norm_num), C3]
 
 open OMA.S_oeis_a273144 in
-lemma a_eq (n : ℕ) : (a n : ℚ) = (Cn n : ℚ) := by
-  unfold a Cn
-  push_cast
-  rfl
+lemma a_eq (n : ℕ) : (a n : ℚ) = (Cn n : ℚ) := by tauto
 
 open OMA.S_oeis_a273144 in
-lemma e0 : (a 0 : ℚ) = 1 := by
-  rw [a_eq, C0]; norm_num
+lemma e0 : (a 0 : ℚ) = 1 := by tauto
 
 open OMA.S_oeis_a273144 in
-lemma e1 : (a 1 : ℚ) = 8 := by
-  rw [a_eq, C1]; norm_num
+lemma e1 : (a 1 : ℚ) = 8 := by tauto
 
 open OMA.S_oeis_a273144 in
-lemma e2 : (a 2 : ℚ) = 20 := by
-  rw [a_eq, C2]; norm_num
+lemma e2 : (a 2 : ℚ) = 20 := by tauto
 
 open OMA.S_oeis_a273144 in
-lemma e3 : (a 3 : ℚ) = 41 := by
-  rw [a_eq, C3]; norm_num
+lemma e3 : (a 3 : ℚ) = 41 := by tauto
 
 open OMA.S_oeis_a273144 in
-lemma e4 : (a 4 : ℚ) = 57 := by
-  rw [a_eq, C4]; norm_num
+lemma e4 : (a 4 : ℚ) = 57 := by tauto
 
 open OMA.S_oeis_a273144 in
-lemma e5 : (a 5 : ℚ) = 104 := by
-  rw [a_eq, C5]; norm_num
+lemma e5 : (a 5 : ℚ) = 104 := by constructor <;> grind
 
 open OMA.S_oeis_a273144 in
-lemma e6 : (a 6 : ℚ) = 116 := by
-  rw [a_eq, C6]; norm_num
+lemma e6 : (a 6 : ℚ) = 116 := by simp [a_eq, C6]
 
 open OMA.S_oeis_a273144 in
-lemma e7 : (a 7 : ℚ) = 193 := by
-  rw [a_eq, C7]; norm_num
+lemma e7 : (a 7 : ℚ) = 193 := by simp [a_eq, C7]
 
 open OMA.S_oeis_a273144 in
 lemma recQ (m : ℕ) : (a (m + 8) : ℚ) = 2 * a (m + 6) - 2 * a (m + 2) + a m := by
@@ -429,7 +380,7 @@ lemma recQ (m : ℕ) : (a (m + 8) : ℚ) = 2 * a (m + 6) - 2 * a (m + 2) + a m :
   have h := C_rec m
   have h2 : ((Cn (m + 8) : ℕ) : ℚ) + 2 * (Cn (m + 2) : ℚ) = 2 * (Cn (m + 6) : ℚ) + (Cn m : ℚ) := by
     exact_mod_cast h
-  linarith
+  grind
 
 open PowerSeries in
 lemma coeff_term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
@@ -452,7 +403,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273144.main := by
       simp only [map_one, map_ofNat, map_neg]; ring
     have hN : (1 + 8 * X + 18 * X ^ 2 + 25 * X ^ 3 + 17 * X ^ 4 + 22 * X ^ 5 + 4 * X ^ 6 + X ^ 7 : PowerSeries ℚ) =
         PowerSeries.C 1 * PowerSeries.X ^ 0 + PowerSeries.C 8 * PowerSeries.X ^ 1 + PowerSeries.C 18 * PowerSeries.X ^ 2 + PowerSeries.C 25 * PowerSeries.X ^ 3 + PowerSeries.C 17 * PowerSeries.X ^ 4 + PowerSeries.C 22 * PowerSeries.X ^ 5 + PowerSeries.C 4 * PowerSeries.X ^ 6 + PowerSeries.C 1 * PowerSeries.X ^ 7 := by
-      simp only [map_one, map_ofNat, map_neg]; ring
+      simp only [map_one, map_ofNat]; ring
     rw [hD, hN]
     ext n
     simp only [mul_add, map_add, coeff_term, PowerSeries.coeff_C_mul_X_pow]
